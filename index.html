@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ariana in the Land of Nightmares</title>
+<meta name="claude:search" content="Ariana in the Land of Nightmares: a spooky point-and-click quest for kids in painted storybook pictures. A girl moves into an old rainy house, finds a tiny door behind the wallpaper and, at night, crawls into a too-perfect other house with a smiling Hostess. Tap objects, collect items in the backpack, read the story in English, Russian or Spanish. Chapter 1 of a horror adventure.">
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#050406;color:#eee3cf;font-family:Georgia,"Times New Roman",serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+#game{position:fixed;inset:0;display:flex;flex-direction:column}
+#top{display:flex;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(#000c,#0000);z-index:5;min-height:44px}
+#top button{background:#1b1520cc;border:1px solid #5a4660;border-radius:10px;padding:5px 10px;font-size:18px}
+#roomN{font-size:17px;color:#e8c98a;white-space:nowrap}
+#goal{flex:1;font-size:14px;opacity:.8;font-style:italic;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
+#scene{position:relative;overflow:hidden;background:#120e14;border-radius:6px;box-shadow:0 0 40px #000}
+#scene img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s,filter 1.2s}
+#scene.night img.bg{filter:brightness(.42) saturate(.55) hue-rotate(195deg) contrast(1.1)}
+#scene .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;color:#6b5a70;background:radial-gradient(#2a2030,#0c0a0e)}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,#0000 55%,#000b 100%)}
+#scene.night #vig{background:radial-gradient(ellipse at center,#0000 30%,#000e 95%)}
+#scene.warm #vig{background:radial-gradient(ellipse at center,#ffb46010 40%,#2a0a00a0 100%)}
+.z{position:absolute;border-radius:14px;cursor:pointer}
+.z:hover{box-shadow:inset 0 0 0 2px #ffe7a855,0 0 18px #ffe7a833}
+.z.sel{box-shadow:inset 0 0 0 2px #9fe4ff88}
+.dot{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#ffe6a8;box-shadow:0 0 10px 3px #ffcf6a88;animation:pulse 2.2s infinite;pointer-events:none}
+.z.exit .dot{background:#9fd8ff;box-shadow:0 0 10px 3px #6ac3ff88}
+body.nodots .dot{display:none}
+@keyframes pulse{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:.9;transform:scale(1)}}
+#fx{position:absolute;inset:0;pointer-events:none}
+#dlg{position:absolute;left:3%;right:3%;bottom:3%;background:#0d0a10ee;border:1px solid #6b5170;border-radius:14px;padding:12px 16px 14px;font-size:19px;line-height:1.4;display:none;z-index:4;cursor:pointer;box-shadow:0 6px 30px #000}
+#dlg .who{color:#e8c98a;font-size:15px;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px}
+#dlg .who.host{color:#ff9a8a}
+#dlg .more{position:absolute;right:12px;bottom:6px;font-size:13px;opacity:.6;animation:pulse 1.5s infinite}
+#dlg .ch{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+#dlg .ch button{background:#2a1d30;border:1px solid #8a6a90;border-radius:10px;padding:8px 16px;font-size:18px}
+#bag{display:flex;gap:8px;padding:6px 10px 10px;justify-content:center;min-height:64px;z-index:5}
+.slot{width:56px;height:56px;border-radius:12px;background:#17121bcc;border:1px solid #4a3a50;display:flex;align-items:center;justify-content:center;font-size:30px;position:relative}
+.slot.on{border-color:#9fe4ff;box-shadow:0 0 12px #6ac3ff88;background:#1d2a33}
+.slot img{width:80%;height:80%;object-fit:contain}
+#tip{position:fixed;left:50%;top:56px;transform:translateX(-50%);background:#000c;padding:6px 14px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:20;white-space:nowrap}
+.ov{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:#000d}
+.ov.show{display:flex}
+.box{background:#120d15;border:1px solid #5a4660;border-radius:16px;padding:20px;max-width:92vw;max-height:88vh;overflow:auto;min-width:280px}
+.box h2{margin:0 0 12px;color:#e8c98a;font-weight:normal}
+.box .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.box button{background:#241a28;border:1px solid #6b5170;border-radius:10px;padding:8px 14px;font-size:17px}
+.box button.act{border-color:#e8c98a;color:#e8c98a}
+#title{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:6vh;background:#000 center/cover no-repeat}
+#title::before{content:"";position:absolute;inset:0;background:linear-gradient(#0006,#0000 30%,#000c 75%,#000)}
+#title>*{position:relative}
+#title h1{font-size:clamp(34px,7vw,64px);margin:0;color:#f3dca6;text-shadow:0 0 20px #000,0 0 40px #6a3a8a;font-weight:normal;letter-spacing:2px}
+#title .sub{opacity:.8;margin:4px 0 16px;font-style:italic}
+#title input{background:#0008;border:1px solid #8a6a90;border-radius:10px;color:#fff;font:inherit;font-size:20px;padding:8px 12px;text-align:center;width:220px}
+#title .btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;justify-content:center}
+#title .btns button,#title .langs button{background:#1b1220cc;border:1px solid #9a7aa0;border-radius:12px;padding:10px 22px;font-size:20px}
+#title .langs{display:flex;gap:8px;margin-top:12px}
+#title .langs button{padding:5px 12px;font-size:15px}
+#title .langs button.act{border-color:#e8c98a;color:#e8c98a}
+#title .author{margin-top:10px;font-size:14px;opacity:.7}
+#rain{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.2s;z-index:25;display:flex;align-items:center;justify-content:center;font-size:28px;color:#e8c98a;text-align:center;padding:20px}
+#fade.on{opacity:1;pointer-events:auto}
+#card{position:fixed;inset:0;z-index:35;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(#2a1030,#000);padding:20px}
+#card.show{display:flex}
+#card h2{font-size:clamp(28px,6vw,50px);color:#f3dca6;font-weight:normal;margin:0 0 10px}
+#card p{max-width:600px;font-size:19px;line-height:1.5;opacity:.9}
+#card button{margin-top:16px;background:#241a28;border:1px solid #9a7aa0;border-radius:12px;padding:10px 22px;font-size:19px}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-4px)}75%{transform:translate(-3px,-2px)}}
+#vers{font-size:15px;line-height:1.5}
+#vers b{color:#e8c98a}
+@media (orientation:landscape) and (max-height:520px){
+ #game{flex-direction:row;flex-wrap:wrap}
+ #top{width:100%;min-height:38px;padding:3px 8px}
+ #top button{padding:2px 8px;font-size:16px}
+ #stage{height:calc(100% - 40px)}
+ #bag{flex-direction:column;width:66px;height:calc(100% - 40px);padding:4px;justify-content:flex-start;overflow:auto}
+ .slot{width:52px;height:52px;flex:none}
+ #dlg{font-size:16px;padding:8px 12px}
+}
+</style>
+</head>
+<body>
+<div id="game">
+ <div id="top">
+  <button id="bBack" title="Back">←</button>
+  <span id="roomN"></span>
+  <span id="goal"></span>
+  <button id="bMenu" title="Menu">☰</button>
+ </div>
+ <div id="stage">
+  <div id="scene"><img class="bg" id="bg" alt=""><div id="zones"></div><canvas id="fx"></canvas><div id="vig"></div>
+   <div id="dlg"></div>
+  </div>
+ </div>
+ <div id="bag"></div>
+</div>
+<div id="tip"></div>
+<div id="fade"></div>
+
+<div id="title">
+ <canvas id="rain"></canvas>
+ <h1 id="tName">Ariana in the Land of Nightmares</h1>
+ <div class="sub" id="tSub"></div>
+ <input id="pname" maxlength="16" autocomplete="off">
+ <div class="btns"><button id="bGo"></button><button id="bCont" style="display:none"></button></div>
+ <div class="langs"><button data-l="en">English</button><button data-l="ru">Русский</button><button data-l="es">Español</button></div>
+ <div class="author" id="tAuth"></div>
+</div>
+
+<div class="ov" id="menu"><div class="box">
+ <h2 id="mT"></h2>
+ <div class="row"><button id="mMus"></button><button id="mSnd"></button><button id="mDots"></button></div>
+ <div class="row"><button data-l="en">English</button><button data-l="ru">Русский</button><button data-l="es">Español</button></div>
+ <div class="row"><button id="mFull"></button><button id="mVer"></button><button id="mRest"></button></div>
+ <div class="row"><button id="mClose"></button></div>
+ <div id="vers" style="display:none"></div>
+</div></div>
+
+<div id="card"><h2 id="cT"></h2><p id="cP"></p><button id="cB"></button></div>
+
+<script>
+{
+// ===================== VERSIONS =====================
+const L=(en,ru,es)=>({en,ru,es:es||en});
+const VERSIONS=[
+ ['1.1','2026-12-17',L('New name: "Ariana in the Land of Nightmares". The game is now also on its own website.','Новое название: «Ариана в стране кошмаров». Игра теперь есть и на своём сайте.','Nuevo nombre: «Ariana en el país de las pesadillas». Ahora el juego tiene su propia web.')],
+ ['1','2026-12-17',L('First small version: Chapter 1 "The Tiny Door". New house, scissors, stool, black key, the door behind the wallpaper, the night tunnel and the Hostess.','Первая маленькая версия: Глава 1 «Маленькая дверца». Новый дом, ножницы, табуретка, чёрный ключ, дверца за обоями, ночной тоннель и Хозяйка.','Primera versión pequeña: Capítulo 1 «La puertecita».')],
+];
+
+// ===================== LANGUAGE =====================
+let LANG=localStorage.getItem('door-lang')||((navigator.language||'en').startsWith('ru')?'ru':(navigator.language||'').startsWith('es')?'es':'en');
+const DEFNAME={en:'Ariana',ru:'Ариана',es:'Ariana'};
+const $=id=>document.getElementById(id);
+function tx(o){ if(o==null) return ''; let s=typeof o==='string'?o:(o[LANG]||o.en); return s.replace(/\{n\}/g,NAME()); }
+function NAME(){ return (S&&S.name)||DEFNAME[LANG]; }
+
+// ===================== STATE =====================
+let S=null;
+function fresh(){ return {room:'bed',inv:[],f:{},night:0,name:($('pname').value||'').trim(),seen:{}}; }
+function save(){ try{localStorage.setItem('door-save',JSON.stringify(S));}catch(e){} }
+function load(){ try{return JSON.parse(localStorage.getItem('door-save'));}catch(e){return null;} }
+
+// ===================== AUDIO (all made by code) =====================
+const AU={c:null,mus:localStorage.getItem('door-mus')!=='0',snd:localStorage.getItem('door-snd')!=='0',song:null,amb:null};
+function auInit(){
+ if(AU.c){ if(AU.c.state==='suspended') AU.c.resume(); return; }
+ const c=new (window.AudioContext||window.webkitAudioContext)(); AU.c=c;
+ const comp=c.createDynamicsCompressor(); comp.threshold.value=-20; comp.ratio.value=4; comp.connect(c.destination);
+ AU.out=c.createGain(); AU.out.gain.value=.9; AU.out.connect(comp);
+ const conv=c.createConvolver(), len=c.sampleRate*4.5|0, b=c.createBuffer(2,len,c.sampleRate);
+ for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch); for(let i=0;i<len;i++){ const t=i/len; d[i]=(Math.random()*2-1)*Math.pow(1-t,3.2)*(i<c.sampleRate*.03?i/(c.sampleRate*.03):1);} }
+ conv.buffer=b; AU.rev=c.createGain(); AU.rev.gain.value=.55; AU.rev.connect(conv); conv.connect(AU.out);
+ // echo for the music box
+ const dl=c.createDelay(1); dl.delayTime.value=.42; const fb=c.createGain(); fb.gain.value=.32; const dlf=c.createBiquadFilter(); dlf.type='lowpass'; dlf.frequency.value=2500;
+ dl.connect(dlf); dlf.connect(fb); fb.connect(dl); dlf.connect(AU.rev); dlf.connect(AU.out);
+ AU.musG=c.createGain(); AU.musG.gain.value=AU.mus?.42:0; AU.musG.connect(AU.out); AU.musG.connect(AU.rev); AU.musG.connect(dl);
+ AU.sfxG=c.createGain(); AU.sfxG.gain.value=AU.snd?.85:0; AU.sfxG.connect(AU.out); AU.sfxG.connect(AU.rev);
+ AU.ambG=c.createGain(); AU.ambG.gain.value=AU.snd?.5:0; AU.ambG.connect(AU.out);
+ const nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate), nd=nb.getChannelData(0); for(let i=0;i<nd.length;i++) nd[i]=Math.random()*2-1; AU.nb=nb;
+ setInterval(musTick,90); setInterval(ambTick,250);
+ setSong(AU.want||'day'); setAmb(AU.wantA||'rain');
+}
+const mf=m=>440*Math.pow(2,(m-69)/12);
+function env(g,t,a,peak,d){ g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(peak,t+a); g.gain.exponentialRampToValueAtTime(0.0001,t+a+d); }
+function osc(type,f,t,dur,vol,dest,a=.005,det=0){ const c=AU.c,o=c.createOscillator(),g=c.createGain(); o.type=type; o.frequency.value=f; o.detune.value=det; env(g,t,a,vol,dur); o.connect(g); g.connect(dest); o.start(t); o.stop(t+a+dur+.05); return o; }
+function bell(m,t,vol=.25,det=0,dest=AU.musG){ const f=mf(m); osc('sine',f,t,2.2,vol,dest,.004,det); osc('sine',f*2.76,t,.7,vol*.35,dest,.002,det); osc('sine',f*5.4,t,.25,vol*.15,dest,.001,det); }
+function pad(ms,t,dur,vol=.05,dest=AU.musG){ const c=AU.c,lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=900; lp.connect(dest);
+ ms.forEach(m=>{[-7,7].forEach(d=>{ const o=c.createOscillator(),g=c.createGain(); o.type='sawtooth'; o.frequency.value=mf(m); o.detune.value=d; g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(vol,t+dur*.4); g.gain.linearRampToValueAtTime(0.0001,t+dur); o.connect(g); g.connect(lp); o.start(t); o.stop(t+dur+.1); });}); }
+function noise(t,dur,f1,f2,q,vol,type='bandpass',dest=AU.sfxG,a=.01){ const c=AU.c,s=c.createBufferSource(); s.buffer=AU.nb; s.loop=true; const bf=c.createBiquadFilter(); bf.type=type; bf.Q.value=q; bf.frequency.setValueAtTime(f1,t); bf.frequency.exponentialRampToValueAtTime(f2,t+dur); const g=c.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(vol,t+a); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); s.connect(bf); bf.connect(g); g.connect(dest); s.start(t,Math.random()); s.stop(t+dur+.05); }
+
+// --- songs: original melodies ---
+// a sad music-box lullaby (3/4)
+const MEL=[69,72,76, 74,72,71, 69,0,64, 65,69,72, 71,69,68, 69,0,0, 76,74,72, 74,72,71, 72,71,69, 68,0,64, 69,72,76, 77,76,74, 72,71,68, 69,0,0];
+const BAS=[45,45,45,41,40,45,48,43,45,40,45,41,40,45];
+const CHD={45:[57,60,64],41:[53,57,60],40:[52,56,59],48:[55,60,64],43:[55,59,62]};
+// the sweet waltz of the other house (C major) - but some notes go wrong
+const WAL=[72,76,79, 77,76,74, 72,0,67, 69,72,76, 74,72,71, 72,0,0, 79,77,76, 77,76,74, 76,74,72, 71,0,67, 72,76,79, 81,79,77, 76,74,71, 72,0,0];
+const WBS=[48,48,53,53,55,48,52,53,48,43,48,53,55,48];
+const WCH={48:[60,64,67],53:[57,60,65],55:[59,62,67],52:[55,59,64],43:[55,59,62]};
+const SONGS={
+ day:{bpm:66,mel:MEL,bas:BAS,ch:CHD,vol:.22},
+ night:{bpm:44,mel:MEL,bas:BAS,ch:CHD,vol:.2,sparse:1,wrong:.25},
+ other:{bpm:100,mel:WAL,bas:WBS,ch:WCH,vol:.2,waltz:1,wrong:.06},
+ dread:{bpm:40,mel:WAL,bas:WBS,ch:WCH,vol:.16,sparse:1,wrong:.6},
+ silent:null
+};
+let MP={i:0,next:0};
+function setSong(k){ AU.want=k; if(!AU.c) return; if(AU.song===k) return; AU.song=k; MP={i:0,next:AU.c.currentTime+.3}; }
+function musTick(){
+ const c=AU.c, sg=SONGS[AU.song]; if(!sg||!c) return;
+ while(MP.next<c.currentTime+.4){
+  const t=MP.next, beat=60/sg.bpm, i=MP.i%sg.mel.length, bar=(i/3|0)%sg.bas.length, m=sg.mel[i];
+  const wrong=(sg.wrong||0)+(S&&S.f.offer&&AU.song==='other'?.25:0);
+  if(m && !(sg.sparse && Math.random()<.35)){ bell(m,t,sg.vol, Math.random()<wrong?(Math.random()<.5?-55:48):0); }
+  if(i%3===0){ const b=sg.bas[bar]; osc('triangle',mf(b),t,beat*2.6,.12,AU.musG,.02); if(!sg.waltz) pad(sg.ch[b]||[],t,beat*3.2,.022); }
+  else if(sg.waltz){ (sg.ch[sg.bas[bar]]||[]).forEach(n=>osc('triangle',mf(n),t,.25,.035,AU.musG,.005)); }
+  if(sg.sparse && i%6===0) osc('sine',mf(33),t,beat*6,.07,AU.musG,1.5);
+  MP.i++; MP.next+=beat;
+ }
+}
+// --- ambience ---
+function setAmb(k){ AU.wantA=k; if(!AU.c||AU.amb===k) return; AU.amb=k;
+ if(AU.ambSrc){ try{AU.ambSrc.forEach(n=>n.stop());}catch(e){} } AU.ambSrc=[];
+ const c=AU.c;
+ const loop=(f,q,v,type='lowpass')=>{ const s=c.createBufferSource(); s.buffer=AU.nb; s.loop=true; const bf=c.createBiquadFilter(); bf.type=type; bf.frequency.value=f; bf.Q.value=q; const g=c.createGain(); g.gain.value=v; s.connect(bf); bf.connect(g); g.connect(AU.ambG); s.start(); AU.ambSrc.push(s); return bf; };
+ if(k==='rain'){ loop(1400,.4,.22); const h=loop(5000,.3,.05,'highpass'); }
+ if(k==='night'){ loop(500,.6,.1); const w=loop(300,5,.12,'bandpass'); const l=c.createOscillator(),lg=c.createGain(); l.frequency.value=.07; lg.gain.value=180; l.connect(lg); lg.connect(w.frequency); l.start(); AU.ambSrc.push(l); }
+ if(k==='other'){ loop(700,.5,.05); }
+ if(k==='tunnel'){ const w=loop(200,8,.2,'bandpass'); const l=c.createOscillator(),lg=c.createGain(); l.frequency.value=.2; lg.gain.value=120; l.connect(lg); lg.connect(w.frequency); l.start(); AU.ambSrc.push(l); }
+}
+function ambTick(){ const c=AU.c; if(!c) return; const t=c.currentTime;
+ if(AU.amb==='rain'){ for(let k=0;k<2;k++) if(Math.random()<.5) noise(t+Math.random()*.25,.03,3000+Math.random()*3000,2000,3,.05,'bandpass',AU.ambG,.002); if(Math.random()<.008) creak(t); }
+ if(AU.amb==='night'){ if(Math.random()<.02) creak(t); if(Math.random()<.012) knockSoft(t); }
+ if(AU.amb==='other'){ if(Math.random()<.6) noise(t+Math.random()*.2,.02,1500+Math.random()*2500,900,4,.07,'bandpass',AU.ambG,.001); if((t*4|0)%4===0) osc('square',2400,t,.01,.015,AU.ambG,.001); }
+}
+function creak(t){ const c=AU.c,o=c.createOscillator(),g=c.createGain(),bf=c.createBiquadFilter(); o.type='sawtooth'; const f=90+Math.random()*80; o.frequency.setValueAtTime(f,t); o.frequency.linearRampToValueAtTime(f*1.4,t+.5); o.frequency.linearRampToValueAtTime(f*.9,t+1.1); bf.type='bandpass'; bf.frequency.value=700; bf.Q.value=6; g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(.05,t+.2); g.gain.linearRampToValueAtTime(0.0001,t+1.2); o.connect(bf); bf.connect(g); g.connect(AU.ambG); o.start(t); o.stop(t+1.3); }
+function knockSoft(t){ [0,.35,.7].forEach(d=>{ osc('sine',90,t+d,.15,.12,AU.ambG,.003); noise(t+d,.06,600,300,2,.06,'lowpass',AU.ambG,.002); }); }
+// --- sound effects ---
+function sfx(k){ if(!AU.c) return; const t=AU.c.currentTime, d=AU.sfxG;
+ if(k==='step'){ [0,.28].forEach(x=>noise(t+x,.12,400,120,1,.25,'lowpass',d,.005)); }
+ if(k==='door'){ creak(t); const o=AU.c.createOscillator(); noise(t,.5,800,300,3,.12,'bandpass',d,.05); osc('sine',70,t+.45,.3,.25,d,.005); }
+ if(k==='pick'){ bell(84,t,.18,0,d); bell(88,t+.09,.15,0,d); bell(91,t+.18,.13,0,d); }
+ if(k==='snip'){ [0,.18,.36].forEach(x=>{noise(t+x,.05,6000,3000,2,.3,'highpass',d,.002); osc('square',3200,t+x,.02,.05,d,.001);}); noise(t+.5,.8,2500,600,1,.15,'bandpass',d,.1); }
+ if(k==='key'){ osc('square',1800,t,.03,.08,d,.001); osc('square',1200,t+.12,.03,.1,d,.001); osc('sine',120,t+.3,.2,.3,d,.002); noise(t+.3,.1,900,200,2,.2,'lowpass',d,.002); }
+ if(k==='thud'){ osc('sine',55,t,.6,.5,d,.005); noise(t,.4,500,80,1,.35,'lowpass',d,.005); }
+ if(k==='sting'){ [49,50,56,61].forEach((m,i)=>{ const o=osc('sawtooth',mf(m),t,1.8,.05,d,.6,i*9); }); noise(t,2,300,3000,4,.12,'bandpass',d,.8); }
+ if(k==='whoosh'){ noise(t,2.2,150,3000,3,.35,'bandpass',d,.8); osc('sine',60,t,2,.2,d,1); }
+ if(k==='whisper'){ for(let i=0;i<5;i++) noise(t+i*.18,.25,1800+Math.random()*1500,2500,8,.08,'bandpass',d,.05); }
+ if(k==='bad'){ [36,37,43].forEach(m=>osc('sawtooth',mf(m),t,3,.08,d,.3)); noise(t,3,100,60,1,.3,'lowpass',d,.3); }
+ if(k==='chime'){ [72,76,79,84].forEach((m,i)=>bell(m,t+i*.15,.16,0,d)); }
+ if(k==='tick'){ osc('square',2000,t,.01,.04,d,.001); }
+ if(k==='eat'){ [0,.2,.4].forEach(x=>noise(t+x,.08,1200,600,2,.15,'bandpass',d,.005)); }
+ if(k==='no'){ osc('triangle',220,t,.15,.1,d,.005); osc('triangle',196,t+.15,.2,.1,d,.005); }
+}
+
+// ===================== ITEMS =====================
+const ITEMS={
+ scis:{ic:'✂️',n:L('Scissors','Ножницы','Tijeras')},
+ stool:{ic:'🪑',n:L('Little stool','Табуретка','Taburete')},
+ key:{ic:'🗝️',n:L('Old black key','Старый чёрный ключ','Llave negra')},
+};
+function give(k){ if(!S.inv.includes(k)) S.inv.push(k); sfx('pick'); tip('+ '+tx(ITEMS[k].n)); drawBag(); save(); }
+function take(k){ S.inv=S.inv.filter(x=>x!==k); if(S.sel===k) S.sel=null; drawBag(); save(); }
+function drawBag(){ const b=$('bag'); b.innerHTML=''; for(let i=0;i<Math.max(4,S.inv.length);i++){ const k=S.inv[i], d=document.createElement('div'); d.className='slot'+(k&&S.sel===k?' on':'');
+  if(k){ d.textContent=ITEMS[k].ic; d.title=tx(ITEMS[k].n); d.onclick=()=>{ S.sel=S.sel===k?null:k; drawBag(); if(S.sel) tip(tx(L('Use: ','Использовать: ','Usar: '))+tx(ITEMS[k].n)+' → '+tx(L('tap something','нажми на предмет','toca algo'))); }; }
+  b.appendChild(d);} }
+
+// ===================== ROOMS =====================
+// zones: r = [x, y, w, h] on a 1600x900 picture
+const ROOMS={
+ bed:{n:L('My room','Моя комната','Mi cuarto'),img:()=>'bed',back:'hall',z:[
+  {id:'desk',r:[140,520,360,300]},{id:'win',r:[40,0,380,500]},{id:'bdoor',r:[500,60,300,630],go:'hall'},
+  {id:'bedb',r:[1110,380,490,500]},{id:'boxes',r:[710,500,390,300]},{id:'draw',r:[1190,160,220,200]}]},
+ hall:{n:L('Hallway','Прихожая','Pasillo'),img:()=>'hall',back:'bed',z:[
+  {id:'tobed',r:[20,100,190,690],go:'bed'},{id:'tokit',r:[600,160,210,500],go:'kit'},{id:'toliv',r:[1330,70,270,700],go:'liv'},
+  {id:'front',r:[260,110,270,530]},{id:'coats',r:[860,250,260,380]},{id:'shelf',r:[830,40,310,170]},{id:'clock',r:[1130,90,170,690]}]},
+ kit:{n:L('Kitchen','Кухня','Cocina'),img:()=>S.f.stool?'kit-ns':'kit',back:'hall',z:[
+  {id:'mom',r:[530,220,300,340]},{id:'stool',r:[1180,660,230,240],show:()=>!S.f.stool},{id:'fridge',r:[1360,120,240,620]},
+  {id:'kwin',r:[250,20,300,380]},{id:'kback',r:[0,80,170,820],go:'hall'}]},
+ liv:{n:L('Living room','Гостиная','Sala'),img:()=>S.night?'liv-night':S.f.open?'liv-bricks':S.f.paper?'liv-door':'liv',back:'hall',z:[
+  {id:'dad',r:[310,130,230,420],show:()=>!S.night},{id:'sofa',r:[680,420,580,300]},{id:'wall',r:[1320,430,250,280]},
+  {id:'fire',r:[100,380,200,420]},{id:'lback',r:[0,60,95,840],go:'hall'}]},
+ oth:{n:L('The other house','Другой дом','La otra casa'),img:()=>S.f.offer?'oth-offer':'oth',back:null,warm:1,z:[
+  {id:'host',r:[540,10,320,880]},{id:'food',r:[880,420,480,400]},{id:'tdoor',r:[1350,410,250,240]},
+  {id:'owin',r:[50,30,290,590]},{id:'oclock',r:[410,40,150,340]}]},
+};
+const EXITN={bdoor:L('Hallway','Прихожая','Pasillo'),tobed:L('My room','Моя комната','Mi cuarto'),tokit:L('Kitchen','Кухня','Cocina'),toliv:L('Living room','Гостиная','Sala'),kback:L('Hallway','Прихожая','Pasillo'),lback:L('Hallway','Прихожая','Pasillo')};
+
+// ===================== DIALOG =====================
+const WHO={me:()=>NAME(),mom:L('Mom','Мама','Mamá'),dad:L('Dad','Папа','Papá'),host:L('The Hostess','Хозяйка','La Anfitriona')};
+let DQ=null;
+function say(lines,cb,choices){ DQ={lines:lines.slice(),cb,choices}; nextLine(); }
+function nextLine(){
+ const d=$('dlg'); if(!DQ) return;
+ if(!DQ.lines.length){ if(DQ.choices){ return; } const cb=DQ.cb; DQ=null; d.style.display='none'; if(cb) cb(); return; }
+ let l=DQ.lines.shift(); if(typeof l==='function'){ l(); return nextLine(); }
+ const who=l.w?(typeof WHO[l.w]==='function'?WHO[l.w]():tx(WHO[l.w])):''; const text=tx(l.t||l);
+ d.innerHTML=(who?'<div class="who'+(l.w==='host'?' host':'')+'">'+who+'</div>':'')+'<div>'+text+'</div>';
+ if(!DQ.lines.length && DQ.choices){ const ch=document.createElement('div'); ch.className='ch'; DQ.choices.forEach(([lab,fn])=>{ const b=document.createElement('button'); b.textContent=tx(lab); b.onclick=e=>{e.stopPropagation(); DQ=null; d.style.display='none'; fn();}; ch.appendChild(b); }); d.appendChild(ch); }
+ else d.insertAdjacentHTML('beforeend','<div class="more">▼</div>');
+ d.style.display='block'; if(l.s) sfx(l.s);
+}
+$('dlg').onclick=()=>{ if(DQ && !(DQ.choices && !DQ.lines.length)) nextLine(); };
+function busy(){ return !!DQ || $('fade').classList.contains('on'); }
+
+// ===================== UI helpers =====================
+let tipT; function tip(s){ const t=$('tip'); t.textContent=s; t.style.opacity=1; clearTimeout(tipT); tipT=setTimeout(()=>t.style.opacity=0,2200); }
+function fade(text,ms,mid,end){ const f=$('fade'); f.innerHTML=text?tx(text):''; f.classList.add('on'); setTimeout(()=>{ if(mid) mid(); setTimeout(()=>{ f.classList.remove('on'); if(end) setTimeout(end,700); },ms); },1300); }
+function shake(){ const s=$('scene'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); }
+
+function goal(){ const f=S.f;
+ if(S.room==='oth') return !f.ate?L('Sit down. Eat.','Сесть. Поесть.','Siéntate. Come.'):L('Talk to the Hostess','Поговорить с Хозяйкой','Habla con la Anfitriona');
+ if(S.night) return L('Something is in the living room…','В гостиной что-то есть…','Hay algo en la sala…');
+ if(f.open) return L('It is late. Go to bed.','Уже поздно. Иди спать.','Es tarde. Ve a la cama.');
+ if(f.paper) return L('The tiny door is locked. Find a key.','Дверца заперта. Найди ключ.','La puertecita está cerrada. Busca una llave.');
+ if(f.dadhint) return L('Look at the strange wall in the living room','Осмотри странную стену в гостиной','Mira la pared rara de la sala');
+ return L('Explore the new house','Исследуй новый дом','Explora la casa nueva');
+}
+
+function fit(){ const st=$('stage'), sc=$('scene'); const W=st.clientWidth-8, H=st.clientHeight-4; let w=W, h=w*9/16; if(h>H){ h=H; w=h*16/9; } sc.style.width=w+'px'; sc.style.height=h+'px'; const cv=$('fx'); cv.width=w; cv.height=h; }
+window.addEventListener('resize',fit);
+
+const MISSING={}; // a variant picture that is not ready yet falls back to the main one
+function render(){
+ const R=ROOMS[S.room], sc=$('scene'), bg=$('bg');
+ $('roomN').textContent=tx(R.n); $('goal').textContent='— '+tx(goal());
+ $('bBack').style.visibility=R.back && !(S.room==='oth')?'visible':'hidden';
+ let name=R.img(); if(MISSING[name]) name=MISSING[name]; const src='img/'+name+'.jpg';
+ if(bg.getAttribute('src')!==src){ bg.style.opacity=0; const im=new Image(); im.onload=()=>{ bg.src=src; bg.style.opacity=1; sc.querySelector('.ph')&&sc.querySelector('.ph').remove(); }; im.onerror=()=>{ const base=name.split('-')[0]; if(base!==name){ MISSING[name]=base; return render(); } bg.removeAttribute('src'); if(!sc.querySelector('.ph')){ const p=document.createElement('div'); p.className='ph'; sc.insertBefore(p,$('zones')); } sc.querySelector('.ph').textContent=tx(R.n); }; im.src=src; }
+ sc.classList.toggle('night',!!S.night && S.room!=='oth' && S.room!=='liv');
+ sc.classList.toggle('warm',!!R.warm);
+ const zs=$('zones'); zs.innerHTML='';
+ R.z.forEach(z=>{ if(z.show && !z.show()) return; const d=document.createElement('div'); d.className='z'+(z.go?' exit':''); const [x,y,w,h]=z.r;
+  Object.assign(d.style,{left:x/16+'%',top:y/9+'%',width:w/16+'%',height:h/9+'%'});
+  if(S.seen[S.room+z.id] && !z.go) d.classList.add('seen');
+  d.innerHTML='<div class="dot"></div>'; if(z.go) d.title=tx(EXITN[z.id]);
+  d.onclick=e=>{ e.stopPropagation(); if(busy()) return; S.seen[S.room+z.id]=1; if(z.go && !S.sel){ go(z.go); } else act(z.id); };
+  zs.appendChild(d); });
+ drawBag();
+}
+function go(r){ if(S.night && r==='kit'){ return say([L("The kitchen is dark. I don't go there. The sound comes from the living room.",'На кухне темно. Не пойду туда. Звук идёт из гостиной.','La cocina está oscura. El sonido viene de la sala.')]); }
+ sfx(r==='oth'?'whoosh':'step'); S.room=r; S.sel=null; save(); render(); enterRoom(); }
+function enterRoom(){ music(); }
+function music(){ if(S.room==='oth'){ setSong(S.f.offer?'dread':'other'); setAmb('other'); } else if(S.night){ setSong('night'); setAmb('night'); } else { setSong('day'); setAmb('rain'); } }
+
+// ===================== STORY =====================
+const me=t=>({w:'me',t}), mom=t=>({w:'mom',t}), dad=t=>({w:'dad',t}), host=t=>({w:'host',t});
+const NOPE=[L("That doesn't work.",'Так не получится.','Eso no funciona.'),L('No. Not here.','Нет. Не сюда.','No. Aquí no.'),L('Hmm… no.','Хм… нет.','Mmm… no.')];
+function act(id){
+ const f=S.f, sel=S.sel;
+ if(sel){ if(useItem(id,sel)) { S.sel=null; drawBag(); save(); render(); return; } S.sel=null; drawBag(); sfx('no'); return say([NOPE[Math.random()*3|0]]); }
+ switch(id){
+ // ---- my room ----
+ case 'desk': if(!f.scis){ f.scis=1; give('scis'); return say([L('My desk. In the drawer… scissors! These can be useful.','Мой стол. В ящике… ножницы! Могут пригодиться.','Mi escritorio. En el cajón… ¡tijeras!')]); }
+  return say([L('Pencils and an empty notebook.','Карандаши и пустая тетрадка.','Lápices y un cuaderno vacío.')]);
+ case 'win': return say(S.night?[L('Dark. Rain. And… two little shining eyes on the fence. A crow? At night?','Темно. Дождь. И… два блестящих глазка на заборе. Ворона? Ночью?','Oscuro. Lluvia. Y… dos ojitos brillantes en la valla.')]:[L('Rain, rain, rain. The garden is all grey.','Дождь, дождь, дождь. Сад весь серый.','Lluvia, lluvia, lluvia. El jardín está gris.'),L('A black crow sits on the fence. It looks right at me.','На заборе сидит чёрная ворона. Смотрит прямо на меня.','Un cuervo negro en la valla. Me mira.')]);
+ case 'boxes': return say([L('My things. Books, toys, my old raincoat. Nobody has time to unpack them.','Мои вещи. Книжки, игрушки, старый дождевик. Ни у кого нет времени их разобрать.','Mis cosas. Libros, juguetes, mi impermeable.')]);
+ case 'draw': sfx('whisper'); return say([L('An old drawing. Not mine. A tiny door…','Старый рисунок. Не мой. Маленькая дверца…','Un dibujo viejo. No es mío. Una puertecita…'),L('On the back, in pencil: "Don\'t go in. She is nice only at first. — E."','На обороте карандашом: «Не ходи туда. Она добрая только сначала. — Э.»','Detrás, a lápiz: «No entres. Ella es buena solo al principio. — E.»'),L('Who is "E"? Who is "she"?','Кто такая «Э.»? И кто «она»?','¿Quién es «E»? ¿Y quién es «ella»?')]);
+ case 'bedb':
+  if(S.night) return say([L('I can\'t sleep now. Not with that sound.','Сейчас не уснуть. Не с этим звуком.','No puedo dormir con ese sonido.')]);
+  if(!f.open) return say([L("I'm not sleepy. It's still day. A boring, rainy day.",'Я не хочу спать. Ещё день. Скучный дождливый день.','No tengo sueño. Todavía es de día.')]);
+  return sleepNight();
+ // ---- hallway ----
+ case 'front': return say([L('The front door. Mom said: no going out in the rain.','Входная дверь. Мама сказала: в дождь гулять нельзя.','La puerta. Mamá dijo: con lluvia no se sale.')]);
+ case 'coats': return say(S.night?[L('The coats look like people standing in the dark. They are just coats. Just coats.','Пальто в темноте похожи на людей. Это просто пальто. Просто пальто.','Los abrigos parecen personas. Solo son abrigos.')]:[L('Old coats. They smell of dust and mint. They are not ours.','Старые пальто. Пахнут пылью и мятой. Они не наши.','Abrigos viejos. Huelen a polvo y menta. No son nuestros.')]);
+ case 'clock': sfx('tick'); return say(S.night?[L('Tick… tock… The clock goes backwards. I am sure. Backwards.','Тик… так… Часы идут назад. Я точно вижу. Назад.','Tic… tac… El reloj va hacia atrás.')]:[L('A tall old clock. Tick… tock… So slow.','Высокие старые часы. Тик… так… Как медленно.','Un reloj alto y viejo. Tic… tac…')]);
+ case 'shelf': if(f.tin) return say([L('The empty tin box.','Пустая жестяная коробка.','La caja de lata vacía.')]);
+  return say([L('A tin box on the high shelf. Too high for me!','Жестяная коробка на высокой полке. Слишком высоко!','Una caja de lata en el estante alto. ¡Muy alto!')]);
+ // ---- kitchen ----
+ case 'mom':
+  if(f.open) return say([mom(L('Bricks? Old houses are funny, sweetie.','Кирпичи? Старые дома — смешные, солнышко.','¿Ladrillos? Las casas viejas son raras.')),mom(L('Now soup, and then bed. It is late.','Теперь суп, и спать. Уже поздно.','Ahora sopa y a la cama.'))]);
+  if(!f.momT){ f.momT=1; save(); return say([mom(L("Not now, sweetie. I'm working.",'Не сейчас, солнышко. Я работаю.','Ahora no, cariño. Estoy trabajando.')),me(L("But I'm bored! It's raining all day!",'Но мне скучно! Весь день дождь!','¡Pero me aburro!')),mom(L('Then explore! Count the doors. Count the windows. Draw a map of the house.','Тогда исследуй! Посчитай двери. Посчитай окна. Нарисуй карту дома.','¡Entonces explora! Cuenta las puertas.')),me(L('Okay… boring.','Ладно… скукота.','Vale… qué aburrido.'))]); }
+  return say([mom(L('Count the doors, sweetie. I am still working.','Считай двери, солнышко. Я всё ещё работаю.','Cuenta las puertas, cariño.'))]);
+ case 'stool': f.stool=1; give('stool'); render(); return say([L('A little wooden stool. I can stand on it!','Маленькая деревянная табуретка. На неё можно встать!','Un taburete. ¡Puedo subirme!')]);
+ case 'fridge': return say([L('A note from Mom: "Dinner — soup again. Sorry!" Ugh.','Записка от мамы: «На ужин опять суп. Прости!» Фу.','Nota de mamá: «Cena: sopa otra vez. ¡Perdón!»')]);
+ case 'kwin': return say([L('Rain. All the other windows on the street are dark.','Дождь. Все окна на улице тёмные.','Lluvia. Todas las ventanas están oscuras.')]);
+ // ---- living room ----
+ case 'dad':
+  if(f.open) return say([dad(L('Bricks! Somebody closed it a long, long time ago.','Кирпичи! Кто-то заложил её очень-очень давно.','¡Ladrillos! Alguien la cerró hace mucho.'))]);
+  if(f.paper) return say([dad(L('A tiny door! Ha! Old houses are full of surprises. Do we have a key?','Маленькая дверца! Ха! В старых домах столько сюрпризов. А ключ у нас есть?','¡Una puertecita! ¿Tenemos llave?'))]);
+  if(!f.dadhint){ f.dadhint=1; save(); render(); return say([dad(L("Hi, kiddo! I'm unpacking boxes. Very boring boxes.",'Привет, малыш! Я разбираю коробки. Очень скучные коробки.','¡Hola, peque! Estoy desempacando.')),dad(L('Oh! Did you see the funny wall over there? The wallpaper has a square bump.','О! Видела ту смешную стену? Под обоями какой-то квадратный бугор.','¿Viste esa pared rara? El papel tiene un bulto cuadrado.'))]); }
+  return say([dad(L('Look at the funny wall, kiddo. I am busy with the boxes.','Посмотри на ту стену, малыш. Я с коробками.','Mira la pared, peque.'))]);
+ case 'sofa': return say(S.night?[L('The sofa cushion moved. Or… did it?','Подушка на диване шевельнулась. Или… нет?','El cojín se movió. ¿O no?')]:[L('An old sofa. Under the cushion: a very old candy wrapper.','Старый диван. Под подушкой — очень старый фантик.','Un sofá viejo. Bajo el cojín: un envoltorio de caramelo muy viejo.')]);
+ case 'fire': return say([L('A cold fireplace. Nobody used it for years.','Холодный камин. Им не пользовались много лет.','Una chimenea fría.')]);
+ case 'wall':
+  if(S.night) return tunnel();
+  if(!f.paper) return say([L('The wallpaper has a bump here. A square shape. Like… a door?','Тут под обоями бугор. Квадратный. Как будто… дверь?','El papel tiene un bulto cuadrado. ¿Como… una puerta?'),L('I need something to cut the paper.','Нужно чем-то разрезать обои.','Necesito algo para cortar el papel.')]);
+  if(!f.open) return say([L('A tiny door! Smaller than me. It is locked. There is a keyhole.','Маленькая дверца! Меньше меня. Заперта. Есть замочная скважина.','¡Una puertecita! Está cerrada. Tiene cerradura.')]);
+  sfx('whisper'); return say([L('Bricks. Only bricks.','Кирпичи. Только кирпичи.','Ladrillos. Solo ladrillos.'),L('…but I put my ear to them, and I hear a tiny song.','…но если приложить ухо, слышна тихая песенка.','…pero oigo una cancioncita detrás.')]);
+ // ---- the other house ----
+ case 'host': return hostTalk();
+ case 'food':
+  if(!f.ate){ f.ate=1; save(); render(); sfx('eat'); return say([L('Roast chicken, warm bread, a big cherry cake…','Жареная курочка, тёплый хлеб, большой вишнёвый торт…','Pollo asado, pan caliente, tarta de cerezas…'),L("It's the best dinner in my whole life.",'Это лучший ужин в моей жизни.','Es la mejor cena de mi vida.'),host(L('Of course it is, {n}. Everything here is better.','Конечно, {n}. Здесь всё лучше.','Claro, {n}. Aquí todo es mejor.'))]); }
+  return say([L("I'm full. But the cake still smells so good…",'Я наелась. Но торт всё равно так пахнет…','Estoy llena. Pero la tarta huele tan bien…')]);
+ case 'owin': sfx('whisper'); return say([L('Behind the window there is… nothing. White fog. The garden stops after three trees.','За окном… ничего. Белый туман. Сад кончается после трёх деревьев.','Tras la ventana… nada. Niebla blanca.')]);
+ case 'oclock': return say([L('The clock shows twelve. Always twelve. It ticks, but the hands never move.','Часы показывают двенадцать. Всегда двенадцать. Тикают, а стрелки не двигаются.','El reloj marca las doce. Siempre las doce. Las agujas no se mueven.')]);
+ case 'tdoor': if(!f.ate) return say([host(L('Leaving so soon, darling? Not before dinner.','Уже уходишь, милая? Не раньше ужина.','¿Ya te vas, cariño? Primero la cena.'))]);
+  return say([host(L('Not yet, {n}. I have a present for you first. Come here.','Ещё рано, {n}. Сначала у меня для тебя подарок. Подойди.','Todavía no, {n}. Primero un regalo.'))]);
+ }
+}
+function useItem(id,k){ const f=S.f;
+ if(k==='scis' && id==='wall' && !f.paper){ sfx('snip'); f.paper=1; take('scis'); setTimeout(()=>say([L('Snip, snip… The paper falls down.','Чик, чик… Обои падают.','Tris, tras… El papel cae.'),L('A TINY DOOR! Smaller than me!','МАЛЕНЬКАЯ ДВЕРЦА! Меньше меня!','¡UNA PUERTECITA!'),dad(L('Well, look at that!','Ого, вот это да!','¡Mira eso!'))]),50); return true; }
+ if(k==='stool' && id==='shelf' && !f.tin){ sfx('step'); f.tin=1; setTimeout(()=>{ give('key'); say([L('I stand on the stool… and open the tin box.','Встаю на табуретку… и открываю коробку.','Me subo… y abro la caja.'),L('Inside: an old black key. It is cold, like ice.','Внутри старый чёрный ключ. Холодный, как лёд.','Dentro: una llave negra, fría como el hielo.')]); },50); take('stool'); return true; }
+ if(k==='key' && id==='wall' && f.paper && !f.open){ sfx('key'); f.open=1; take('key'); setTimeout(()=>{ sfx('door'); say([L('Click. The tiny door opens…','Щёлк. Дверца открывается…','Clic. La puertecita se abre…'),{t:L('…BRICKS. A wall of bricks. A door to nowhere.','…КИРПИЧИ. Стена из кирпичей. Дверь в никуда.','…LADRILLOS. Una puerta a ninguna parte.'),s:'thud'},dad(L('Ha! Somebody closed it long ago. Okay, kiddo, it is late. Soon bed.','Ха! Кто-то давно её заложил. Ладно, малыш, уже поздно. Скоро спать.','¡Ja! Bueno, es tarde. A la cama pronto.'))]); },50); return true; }
+ if(k==='stool' && id==='shelf') return false;
+ return false;
+}
+function sleepNight(){
+ say([L('Okay… Good night, new house.','Ладно… Спокойной ночи, новый дом.','Bueno… Buenas noches, casa nueva.')],()=>{
+  setSong('silent');
+  fade(L('Night…','Ночь…','Noche…'),2200,()=>{ S.night=1; S.room='bed'; save(); render(); setAmb('night'); },()=>{
+   const t=AU.c&&AU.c.currentTime; if(AU.c) knockSoft(t+.2);
+   setSong('night');
+   say([L('…Tap. Tap. Tap.','…Тук. Тук. Тук.','…Toc. Toc. Toc.'),L('Something is in the house.','В доме что-то есть.','Hay algo en la casa.'),{t:L('And a little song… from the living room.','И тихая песенка… из гостиной.','Y una cancioncita… desde la sala.'),s:'whisper'}]);
+  });
+ });
+}
+function tunnel(){
+ say([L('The bricks are GONE.','Кирпичей НЕТ.','Los ladrillos NO están.'),L('A long tunnel with soft blue light. It smells of warm pie…','Длинный тоннель с мягким синим светом. Пахнет тёплым пирогом…','Un túnel largo con luz azul. Huele a tarta caliente…')],null,[
+  [L('Crawl inside','Залезть внутрь','Entrar'),()=>{ setSong('silent'); setAmb('tunnel'); sfx('whoosh'); fade(L('I crawl… and crawl… and crawl…','Ползу… ползу… ползу…','Gateo… y gateo…'),2000,()=>{ S.room='oth'; save(); render(); music(); },()=>{
+     if(!S.f.met){ S.f.met=1; save(); sfx('chime'); say([host(L('There you are, {n}! We were waiting for you. Dinner is ready!','Вот и ты, {n}! А мы тебя ждали. Ужин готов!','¡Ahí estás, {n}! Te esperábamos. ¡La cena está lista!')),
+       L('She looks a little like Mom. But taller. Thinner. Her eyes shine like wet glass marbles. She never blinks.','Она немного похожа на маму. Но выше. Тоньше. Её глаза блестят, как мокрые стеклянные шарики. Она никогда не моргает.','Se parece un poco a mamá. Pero más alta. Más delgada. Sus ojos brillan como canicas de cristal. Nunca parpadea.'),
+       me(L('Who… who are you?','Кто… кто вы?','¿Quién… quién eres?')),host(L('I am the Hostess of this house. Your new, better mother.','Я Хозяйка этого дома. Твоя новая, лучшая мама.','Soy la Anfitriona de esta casa. Tu nueva y mejor madre.')),
+       me(L('My mom is in the kitchen. Working.','Моя мама на кухне. Работает.','Mi mamá está en la cocina. Trabajando.')),host(L('Not here, darling. Here nobody works. Here everybody plays. Sit! Eat!','Не здесь, милая. Здесь никто не работает. Здесь все играют. Садись! Ешь!','Aquí no, cariño. Aquí todos juegan. ¡Siéntate! ¡Come!'))]); }
+    }); }],
+  [L('Not now','Не сейчас','Ahora no'),()=>{}]
+ ]);
+}
+function hostTalk(){ const f=S.f;
+ if(!f.ate) return say([host(L('Eat first, {n}. You are so thin.','Сначала поешь, {n}. Ты такая худенькая.','Come primero, {n}.'))]);
+ f.offer=1; save(); setSong('dread');
+ say([host(L('Do you like it here, {n}?','Тебе здесь нравится, {n}?','¿Te gusta estar aquí, {n}?')),me(L('…Yes. It is wonderful.','…Да. Здесь чудесно.','…Sí. Es maravilloso.')),
+  host(L('You can stay forever. Cake every day. Games every day. Only one little thing…','Можешь остаться навсегда. Торт каждый день. Игры каждый день. Только одна маленькая вещь…','Puedes quedarte para siempre. Solo una cosita…')),
+  {t:L('She opens a little sewing box. A long silver needle. A red thread.','Она открывает маленькую шкатулку для шитья. Длинная серебряная игла. Красная нитка.','Abre un costurero. Una aguja larga. Un hilo rojo.'),s:'sting'},
+  host(L('I will stitch a smile on your face. Then you will be happy. Always. Always. Always.','Я пришью тебе улыбку. И ты будешь счастлива. Всегда. Всегда. Всегда.','Te coseré una sonrisa. Así serás feliz. Siempre. Siempre. Siempre.'))],null,[
+  [L('Yes…','Да…','Sí…'),badEnd],
+  [L('No, thank you!','Нет, спасибо!','¡No, gracias!'),chapterEnd]
+ ]);
+}
+function badEnd(){ sfx('bad'); shake(); setSong('silent');
+ say([host(L('Wonderful! Hold still, darling…','Чудесно! Не шевелись, милая…','¡Maravilloso! Quieta, cariño…'))],()=>{
+  fade(L('The light goes out.<br><br><small>Wrong choice. Try again.</small>','Свет гаснет.<br><br><small>Неверный выбор. Попробуй ещё раз.</small>','La luz se apaga.<br><br><small>Elige otra vez.</small>'),2600,()=>{ S.f.offer=0; save(); render(); },()=>music());
+ });
+}
+function chapterEnd(){ shake(); sfx('sting');
+ say([host(L('No?','Нет?','¿No?')),L('Her smile grows wider. And wider. Too wide.','Её улыбка становится шире. И шире. Слишком широкой.','Su sonrisa crece. Demasiado.'),
+  host(L('Of course, darling. Think about it. Sleep now… We will see each other again. Very soon.','Конечно, милая. Подумай. А теперь спи… Мы ещё увидимся. Очень скоро.','Claro, cariño. Piénsalo. Ahora duerme… Nos veremos muy pronto.'))],()=>{
+  setSong('silent'); setAmb('rain');
+  fade(L('…','…','…'),2200,()=>{ S.room='bed'; S.night=0; S.f.ch1=1; save(); render(); },()=>{
+   setSong('day');
+   say([L('Morning. My own bed. Grey rain.','Утро. Моя кровать. Серый дождь.','Mañana. Mi cama. Lluvia gris.'),L('Was it a dream?','Это был сон?','¿Fue un sueño?'),{t:L('…Then why do my fingers smell of cherry cake?','…Тогда почему мои пальцы пахнут вишнёвым тортом?','…¿Entonces por qué mis dedos huelen a tarta de cerezas?'),s:'whisper'}],showCard);
+  });
+ });
+}
+function showCard(){ $('cT').textContent=tx(L('End of Chapter 1','Конец Главы 1','Fin del Capítulo 1'));
+ $('cP').innerHTML=tx(L('"The Tiny Door"<br><br>Coming next — Chapter 2: <i>Where are Mom and Dad?</i>','«Маленькая дверца»<br><br>Скоро — Глава 2: <i>Где мама и папа?</i>','«La puertecita»<br><br>Próximamente — Capítulo 2: <i>¿Dónde están mamá y papá?</i>'));
+ $('cB').textContent=tx(L('Back to the start','На главный экран','Al inicio')); $('card').classList.add('show'); sfx('chime'); }
+$('cB').onclick=()=>{ $('card').classList.remove('show'); localStorage.removeItem('door-save'); showTitle(); };
+
+// ===================== TITLE / MENU =====================
+function texts(){
+ document.documentElement.lang=LANG;
+ $('tName').textContent=tx(L('Ariana in the Land of Nightmares','Ариана в стране кошмаров','Ariana en el país de las pesadillas'));
+ $('tSub').textContent=tx(L('A spooky quest. Chapter 1.','Страшный квест. Глава 1.','Una aventura de miedo. Capítulo 1.'));
+ $('pname').placeholder=tx(L('Your name','Твоё имя','Tu nombre')); if(!$('pname').value) $('pname').value=localStorage.getItem('door-name')||'';
+ $('bGo').textContent=tx(L('New game','Новая игра','Nueva partida')); $('bCont').textContent=tx(L('Continue','Продолжить','Continuar'));
+ $('tAuth').textContent=tx(L('A game by Ariana K. · Use headphones 🎧','Игра Арианы К. · Играй в наушниках 🎧','Un juego de Ariana K. · Usa auriculares 🎧'));
+ document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('act',b.dataset.l===LANG));
+ $('mT').textContent=tx(L('Menu','Меню','Menú'));
+ $('mMus').textContent=(AU.mus?'🎵 ':'🔇 ')+tx(L('Music','Музыка','Música'));
+ $('mSnd').textContent=(AU.snd?'🔊 ':'🔇 ')+tx(L('Sounds','Звуки','Sonidos'));
+ $('mDots').textContent=(document.body.classList.contains('nodots')?'○ ':'● ')+tx(L('Hint dots','Подсказки-точки','Puntos de ayuda'));
+ $('mFull').textContent='⛶ '+tx(L('Full screen','Весь экран','Pantalla completa'));
+ $('mVer').textContent='📜 '+tx(L('Versions','Версии','Versiones'));
+ $('mRest').textContent='↺ '+tx(L('Main screen','Главный экран','Pantalla principal'));
+ $('mClose').textContent=tx(L('Back to the game','Вернуться в игру','Volver al juego'));
+ $('vers').innerHTML=VERSIONS.map(v=>'<p><b>'+tx(L('Version','Версия','Versión'))+' '+v[0]+'</b> · '+v[1]+'<br>'+tx(v[2])+'</p>').join('');
+ const sv=load(); $('bCont').style.display=sv&&sv.room?'':'none';
+ if(S && $('title').style.display==='none') render();
+}
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ LANG=b.dataset.l; localStorage.setItem('door-lang',LANG); texts(); });
+function showTitle(){ $('title').style.display='flex'; texts(); if(AU.c){ setSong('day'); setAmb('rain'); } }
+function startGame(cont){
+ auInit(); const nm=$('pname').value.trim(); localStorage.setItem('door-name',nm);
+ S=cont&&load()||fresh(); if(!cont) S.name=nm; else if(nm) S.name=nm;
+ $('title').style.display='none'; fit(); render(); music();
+ if(!cont) say([L('We moved to this old house today.','Сегодня мы переехали в этот старый дом.','Hoy nos mudamos a esta casa vieja.'),L('It is big. It is grey. It is raining. Again.','Он большой. Он серый. И опять дождь.','Es grande. Es gris. Llueve. Otra vez.'),L('Mom and Dad are busy. And I am SO bored.','Мама и папа заняты. А мне ТАК скучно.','Mamá y papá están ocupados. Y yo me aburro MUCHO.')]);
+}
+$('bGo').onclick=()=>startGame(false);
+$('bCont').onclick=()=>startGame(true);
+$('bMenu').onclick=()=>{ texts(); $('menu').classList.add('show'); };
+$('mClose').onclick=()=>{ $('menu').classList.remove('show'); $('vers').style.display='none'; };
+$('mMus').onclick=()=>{ AU.mus=!AU.mus; localStorage.setItem('door-mus',AU.mus?1:0); if(AU.musG) AU.musG.gain.value=AU.mus?.42:0; texts(); };
+$('mSnd').onclick=()=>{ AU.snd=!AU.snd; localStorage.setItem('door-snd',AU.snd?1:0); if(AU.sfxG){ AU.sfxG.gain.value=AU.snd?.85:0; AU.ambG.gain.value=AU.snd?.5:0; } texts(); };
+$('mDots').onclick=()=>{ document.body.classList.toggle('nodots'); localStorage.setItem('door-dots',document.body.classList.contains('nodots')?0:1); texts(); };
+$('mFull').onclick=()=>{ const d=document.documentElement; if(!document.fullscreenElement) (d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d); else document.exitFullscreen(); };
+$('mVer').onclick=()=>{ const v=$('vers'); v.style.display=v.style.display==='none'?'block':'none'; };
+$('mRest').onclick=()=>{ $('menu').classList.remove('show'); showTitle(); };
+$('bBack').onclick=()=>{ if(busy()) return; const b=ROOMS[S.room].back; if(b) go(b); };
+document.addEventListener('pointerdown',()=>{ if(AU.c && AU.c.state==='suspended') AU.c.resume(); });
+if(localStorage.getItem('door-dots')==='0') document.body.classList.add('nodots');
+
+// title rain + picture
+(function(){ const t=$('title'); const im=new Image(); im.onload=()=>t.style.backgroundImage='url(img/title.jpg)'; im.src='img/title.jpg';
+ const cv=$('rain'), x=cv.getContext('2d'); let drops=[]; function rs(){ cv.width=innerWidth; cv.height=innerHeight; drops=Array.from({length:140},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,s:6+Math.random()*10,l:8+Math.random()*14})); } rs(); addEventListener('resize',rs);
+ let flash=0; (function loop(){ if(t.style.display!=='none'){ x.clearRect(0,0,cv.width,cv.height); if(Math.random()<.003) flash=1; if(flash>0){ x.fillStyle='rgba(200,210,255,'+flash*.35+')'; x.fillRect(0,0,cv.width,cv.height); flash-=.06; }
+  x.strokeStyle='rgba(180,190,220,.35)'; x.lineWidth=1; x.beginPath(); drops.forEach(d=>{ x.moveTo(d.x,d.y); x.lineTo(d.x-2,d.y+d.l); d.y+=d.s; d.x-=.6; if(d.y>cv.height){ d.y=-20; d.x=Math.random()*cv.width; } }); x.stroke(); }
+  requestAnimationFrame(loop); })();
+})();
+// play the lullaby on the title after the first touch
+$('title').addEventListener('pointerdown',e=>{ if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON') { auInit(); return; } auInit(); },{passive:true});
+texts();
+if(/localhost|127\.0\.0\.1/.test(location.hostname)) window.__dev=()=>({S,render,act,useItem,go,ROOMS});
+}
+</script>
+</body>
+</html>
