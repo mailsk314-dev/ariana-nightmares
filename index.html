@@ -128,6 +128,7 @@ body.nodots .dot{display:none}
 // ===================== VERSIONS =====================
 const L=(en,ru,es)=>({en,ru,es:es||en});
 const VERSIONS=[
+ ['2','2026-12-18',L('New puppet style: all rooms look like a little puppet theatre made of clay, cloth and thread. The Hostess now has a smile sewn on with red thread.','Новый кукольный стиль: все комнаты как маленький кукольный театр из пластилина, ткани и ниток. У Хозяйки теперь улыбка, пришитая красной ниткой.','Nuevo estilo de marionetas: las habitaciones parecen un teatrito de plastilina, tela e hilo. La Anfitriona tiene una sonrisa cosida con hilo rojo.')],
  ['1.1','2026-12-17',L('New name: "Ariana in the Land of Nightmares". The game is now also on its own website.','Новое название: «Ариана в стране кошмаров». Игра теперь есть и на своём сайте.','Nuevo nombre: «Ariana en el país de las pesadillas». Ahora el juego tiene su propia web.')],
  ['1','2026-12-17',L('First small version: Chapter 1 "The Tiny Door". New house, scissors, stool, black key, the door behind the wallpaper, the night tunnel and the Hostess.','Первая маленькая версия: Глава 1 «Маленькая дверца». Новый дом, ножницы, табуретка, чёрный ключ, дверца за обоями, ночной тоннель и Хозяйка.','Primera versión pequeña: Capítulo 1 «La puertecita».')],
 ];
@@ -404,7 +405,7 @@ function tunnel(){
  say([L('The bricks are GONE.','Кирпичей НЕТ.','Los ladrillos NO están.'),L('A long tunnel with soft blue light. It smells of warm pie…','Длинный тоннель с мягким синим светом. Пахнет тёплым пирогом…','Un túnel largo con luz azul. Huele a tarta caliente…')],null,[
   [L('Crawl inside','Залезть внутрь','Entrar'),()=>{ setSong('silent'); setAmb('tunnel'); sfx('whoosh'); fade(L('I crawl… and crawl… and crawl…','Ползу… ползу… ползу…','Gateo… y gateo…'),2000,()=>{ S.room='oth'; save(); render(); music(); },()=>{
      if(!S.f.met){ S.f.met=1; save(); sfx('chime'); say([host(L('There you are, {n}! We were waiting for you. Dinner is ready!','Вот и ты, {n}! А мы тебя ждали. Ужин готов!','¡Ahí estás, {n}! Te esperábamos. ¡La cena está lista!')),
-       L('She looks a little like Mom. But taller. Thinner. Her eyes shine like wet glass marbles. She never blinks.','Она немного похожа на маму. Но выше. Тоньше. Её глаза блестят, как мокрые стеклянные шарики. Она никогда не моргает.','Se parece un poco a mamá. Pero más alta. Más delgada. Sus ojos brillan como canicas de cristal. Nunca parpadea.'),
+       L('She looks a little like Mom. But taller. Thinner. Her smile is SEWN on with thin red thread. It never moves.','Она немного похожа на маму. Но выше. Тоньше. Её улыбка ПРИШИТА тонкой красной ниткой. Улыбка никогда не двигается.','Se parece un poco a mamá. Pero más alta. Más delgada. Su sonrisa está COSIDA con hilo rojo. Nunca se mueve.'),
        me(L('Who… who are you?','Кто… кто вы?','¿Quién… quién eres?')),host(L('I am the Hostess of this house. Your new, better mother.','Я Хозяйка этого дома. Твоя новая, лучшая мама.','Soy la Anfitriona de esta casa. Tu nueva y mejor madre.')),
        me(L('My mom is in the kitchen. Working.','Моя мама на кухне. Работает.','Mi mamá está en la cocina. Trabajando.')),host(L('Not here, darling. Here nobody works. Here everybody plays. Sit! Eat!','Не здесь, милая. Здесь никто не работает. Здесь все играют. Садись! Ешь!','Aquí no, cariño. Aquí todos juegan. ¡Siéntate! ¡Come!'))]); }
     }); }],
@@ -428,7 +429,7 @@ function badEnd(){ sfx('bad'); shake(); setSong('silent');
  });
 }
 function chapterEnd(){ shake(); sfx('sting');
- say([host(L('No?','Нет?','¿No?')),L('Her smile grows wider. And wider. Too wide.','Её улыбка становится шире. И шире. Слишком широкой.','Su sonrisa crece. Demasiado.'),
+ say([host(L('No?','Нет?','¿No?')),L('The red threads on her smile creak. Her smile grows wider. Too wide.','Красные нитки на её улыбке скрипят. Улыбка становится шире. Слишком широкой.','Los hilos rojos de su sonrisa crujen. Su sonrisa crece. Demasiado.'),
   host(L('Of course, darling. Think about it. Sleep now… We will see each other again. Very soon.','Конечно, милая. Подумай. А теперь спи… Мы ещё увидимся. Очень скоро.','Claro, cariño. Piénsalo. Ahora duerme… Nos veremos muy pronto.'))],()=>{
   setSong('silent'); setAmb('rain');
   fade(L('…','…','…'),2200,()=>{ S.room='bed'; S.night=0; S.f.ch1=1; save(); render(); },()=>{
