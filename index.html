@@ -155,7 +155,7 @@ body.nodots .dot{display:none}
  <canvas id="rain"></canvas>
  <h1 id="tName">Ariana in the Land of Nightmares</h1>
  <div class="sub" id="tSub"></div>
- <div class="btns"><button id="bGo"></button><button id="bCh2"></button><button id="bCont" style="display:none"></button></div>
+ <div class="btns"><button id="bGo"></button><button id="bCh2"></button><button id="bCh3"></button><button id="bCont" style="display:none"></button></div>
  <div class="langs"><button data-l="en">English</button><button data-l="ru">Русский</button><button data-l="es">Español</button></div>
  <div class="author" id="tAuth"></div>
 </div>
@@ -179,6 +179,7 @@ body.nodots .dot{display:none}
 // ===================== VERSIONS =====================
 const L=(en,ru,es)=>({en,ru,es:es||en});
 const VERSIONS=[
+ ['6','2026-12-18',L('Chapter 3 "The Lost Children": a night of whispers, the garden of the Hostess, the well, the swing, the scarecrow, three hidden names and the three lost children. New cutscenes.','Глава 3 «Пропавшие дети»: ночной шёпот, сад Хозяйки, колодец, качели, пугало, три спрятанных имени и трое пропавших детей. Новые кат-сцены.','Capítulo 3 «Los niños perdidos»: susurros de noche, el jardín de la Anfitriona, el pozo, el columpio, el espantapájaros, tres nombres escondidos y tres niños perdidos.')],
  ['5','2026-12-18',L('Loading screen with a needle and red thread, a picture title screen for each chapter, and all the in-between screens now look like stitched cloth.','Экран загрузки с иголкой и красной ниткой, заставка с картинкой для каждой главы, а все промежуточные окна теперь как вышитая ткань.','Pantalla de carga con aguja e hilo rojo, una portada con imagen para cada capítulo y todas las ventanas ahora parecen tela cosida.')],
  ['4.1','2026-12-18',L('Ariana in the cutscenes now has the face of the real Ariana.','Ариана в кат-сценах теперь с лицом настоящей Арианы.','Ariana en las escenas ahora tiene la cara de la Ariana real.')],
  ['4','2026-12-18',L('Cutscenes! The endings and the wrong choices of both chapters now play like a little film: big pictures, slow camera, music. Ariana herself appears for the first time.','Кат-сцены! Концовки и неверные выборы в обеих главах теперь показываются как маленький фильм: большие картинки, медленная камера, музыка. Впервые видно саму Ариану.','¡Escenas de película! Los finales y las elecciones equivocadas ahora se ven como una pequeña película. Por fin aparece Ariana.')],
@@ -198,7 +199,7 @@ function NAME(){ return DEFNAME[LANG]; }
 
 // ===================== STATE =====================
 let S=null;
-function fresh(ch){ return {room:'bed',inv:[],f:{},night:0,ch:ch||1,seen:{}}; }
+function fresh(ch){ return {room:'bed',inv:[],f:ch===3?{hgone:1,sewin:1}:{},night:ch===3?1:0,ch:ch||1,seen:{}}; }
 function save(){ try{localStorage.setItem('door-save',JSON.stringify(S));}catch(e){} }
 function load(){ try{return JSON.parse(localStorage.getItem('door-save'));}catch(e){return null;} }
 
@@ -308,6 +309,11 @@ const ITEMS={
  ckey:{ic:'🔑',n:L('Little clock key','Ключик от часов','Llavecita del reloj')},
  skey:{ic:'🗝️',n:L('Tiny silver key','Крошечный серебряный ключик','Llavecita de plata')},
  bscis:{ic:'✂️',n:L('Big silver scissors','Большие серебряные ножницы','Tijeras de plata')},
+ reel:{ic:'🧵',n:L('Spool of strong red thread','Катушка крепкой красной нитки','Carrete de hilo rojo')},
+ hook:{ic:'📌',n:L('Big bent pin','Большая гнутая булавка','Alfiler doblado')},
+ ntim:{ic:'🏷️',n:L('Name tag: TIM','Бирка с именем: ТИМ','Etiqueta: TIM')},
+ nmaya:{ic:'🏷️',n:L('Name tag: MAYA','Бирка с именем: МАЙЯ','Etiqueta: MAYA')},
+ nella:{ic:'🏷️',n:L('Name tag: ELLA','Бирка с именем: ЭЛЯ','Etiqueta: ELLA')},
 };
 function give(k){ if(!S.inv.includes(k)) S.inv.push(k); sfx('pick'); tip('+ '+tx(ITEMS[k].n)); drawBag(); save(); }
 function take(k){ S.inv=S.inv.filter(x=>x!==k); if(S.sel===k) S.sel=null; drawBag(); save(); }
@@ -327,21 +333,24 @@ const ROOMS={
  kit:{n:L('Kitchen','Кухня','Cocina'),img:()=>S.ch===2?(S.f.home?'kit-ns':'kit-empty'):S.f.stool?'kit-ns':'kit',back:'hall',z:[
   {id:'mom',r:()=>S.ch===2&&!S.f.home?[640,400,460,220]:[530,220,300,340]},{id:'stool',r:[1180,660,230,240],show:()=>S.ch!==2&&!S.f.stool},{id:'fridge',r:[1360,120,240,620]},
   {id:'kwin',r:[250,20,300,380]},{id:'kback',r:[0,80,170,820],go:'hall'}]},
- liv:{n:L('Living room','Гостиная','Sala'),img:()=>S.night?'liv-night':S.ch===2?(S.f.home?'liv-bricks':'liv-empty'):S.f.open?'liv-bricks':S.f.paper?'liv-door':'liv',back:'hall',z:[
+ liv:{n:L('Living room','Гостиная','Sala'),img:()=>S.night?'liv-night':S.ch===3?'liv-bricks':S.ch===2?(S.f.home?'liv-bricks':'liv-empty'):S.f.open?'liv-bricks':S.f.paper?'liv-door':'liv',back:'hall',z:[
   {id:'dad',r:()=>LE()?[640,680,300,150]:[310,130,230,420],show:()=>!S.night},{id:'sofa',r:()=>LE()?[660,410,610,270]:[680,420,580,300]},{id:'wall',r:()=>LE()?[1270,380,280,330]:[1320,430,250,280]},
   {id:'fire',r:()=>LE()?[80,250,230,560]:[100,380,200,420]},{id:'lback',r:[0,60,95,840],go:'hall'}]},
- oth:{n:L('The other house','Другой дом','La otra casa'),img:()=>S.ch===2?(S.f.hgone?'oth-empty':'oth'):S.f.offer?'oth-offer':'oth',back:null,warm:1,z:[
-  {id:'host',r:[540,10,320,880],show:()=>!(S.ch===2&&S.f.hgone)},{id:'sdoor',r:[585,90,200,550],go:'sew',show:()=>S.ch===2&&S.f.hgone},{id:'food',r:[880,420,480,400]},{id:'tdoor',r:[1350,410,250,240]},
-  {id:'owin',r:[50,30,290,590]},{id:'oclock',r:[410,40,150,340]}]},
- sew:{n:L('The sewing room','Швейная комната','El cuarto de costura'),img:()=>S.f.cabo?'sew-open':'sew',back:'oth',warm:1,z:[
+ oth:{n:L('The other house','Другой дом','La otra casa'),img:()=>S.ch>=2?(S.f.hgone?'oth-empty':'oth'):S.f.offer?'oth-offer':'oth',back:null,warm:1,z:[
+  {id:'host',r:[540,10,320,880],show:()=>!(S.ch>=2&&S.f.hgone)},{id:'sdoor',r:[585,90,200,550],go:'sew',show:()=>S.ch>=2&&S.f.hgone},{id:'togar',r:[50,30,290,590],go:'gar',show:()=>S.ch===3},{id:'food',r:[880,420,480,400]},{id:'tdoor',r:[1350,410,250,240]},
+  {id:'owin',r:[50,30,290,590],show:()=>S.ch!==3},{id:'oclock',r:[410,40,150,340]}]},
+ sew:{n:L('The sewing room','Швейная комната','El cuarto de costura'),img:()=>S.ch===3?'sew3':S.f.cabo?'sew-open':'sew',back:'oth',warm:1,z:[
   {id:'swin',r:[110,40,260,290]},{id:'scis2',r:[90,530,330,110],show:()=>!S.f.bscis},{id:'mach',r:[250,330,250,200]},
-  {id:'cab',r:()=>S.f.cabo?[560,60,540,700]:[680,60,420,700]},{id:'dolls',r:[1110,40,490,560]},{id:'pins',r:[1190,600,300,230]}]},
+  {id:'cab',r:()=>S.f.cabo||S.ch===3?[600,40,500,720]:[680,60,420,700]},{id:'dolls',r:[1110,40,490,560]},{id:'pins',r:[1190,600,300,230]}]},
+ gar:{n:L('The garden of the Hostess','Сад Хозяйки','El jardín de la Anfitriona'),img:()=>'gar',back:'oth',z:[
+  {id:'gback',r:[20,180,180,520],go:'oth'},{id:'well',r:[240,190,330,520]},{id:'scare',r:[570,300,270,420]},
+  {id:'swing',r:[950,90,270,560]},{id:'arch',r:[1330,300,240,280]},{id:'moon',r:[1370,20,160,160]},{id:'flow',r:[880,690,260,200]}]},
 };
 function LE(){ return S.ch===2&&!S.night&&!S.f.home; } // empty living room picture has its own layout
-const EXITN={bdoor:L('Hallway','Прихожая','Pasillo'),tobed:L('My room','Моя комната','Mi cuarto'),tokit:L('Kitchen','Кухня','Cocina'),toliv:L('Living room','Гостиная','Sala'),kback:L('Hallway','Прихожая','Pasillo'),lback:L('Hallway','Прихожая','Pasillo'),sdoor:L('Narrow door','Узкая дверь','Puerta estrecha')};
+const EXITN={togar:L('Garden','Сад','Jardín'),gback:L('The house','Дом','La casa'),bdoor:L('Hallway','Прихожая','Pasillo'),tobed:L('My room','Моя комната','Mi cuarto'),tokit:L('Kitchen','Кухня','Cocina'),toliv:L('Living room','Гостиная','Sala'),kback:L('Hallway','Прихожая','Pasillo'),lback:L('Hallway','Прихожая','Pasillo'),sdoor:L('Narrow door','Узкая дверь','Puerta estrecha')};
 
 // ===================== DIALOG =====================
-const WHO={me:()=>NAME(),mom:L('Mom','Мама','Mamá'),dad:L('Dad','Папа','Papá'),host:L('The Hostess','Хозяйка','La Anfitriona'),crow:L('The Crow','Ворона','El Cuervo')};
+const WHO={tim:L('Tim','Тим','Tim'),maya:L('Maya','Майя','Maya'),ella:L('Ella','Эля','Ella'),me:()=>NAME(),mom:L('Mom','Мама','Mamá'),dad:L('Dad','Папа','Papá'),host:L('The Hostess','Хозяйка','La Anfitriona'),crow:L('The Crow','Ворона','El Cuervo')};
 let DQ=null;
 function say(lines,cb,choices){ DQ={lines:lines.slice(),cb,choices}; nextLine(); }
 function nextLine(){
@@ -383,7 +392,7 @@ let tipT; function tip(s){ const t=$('tip'); t.textContent=s; t.style.opacity=1;
 function fade(text,ms,mid,end){ const f=$('fade'); f.innerHTML=text?'<div class="stitch">'+tx(text)+'</div>':''; f.classList.add('on'); setTimeout(()=>{ if(mid) mid(); setTimeout(()=>{ f.classList.remove('on'); if(end) setTimeout(end,700); },ms); },1300); }
 function shake(){ const s=$('scene'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); }
 
-function goal(){ const f=S.f; if(S.ch===2) return goal2();
+function goal(){ const f=S.f; if(S.ch===2) return goal2(); if(S.ch===3) return goal3();
  if(S.room==='oth') return !f.ate?L('Sit down. Eat.','Сесть. Поесть.','Siéntate. Come.'):L('Talk to the Hostess','Поговорить с Хозяйкой','Habla con la Anfitriona');
  if(S.night) return L('Something is in the living room…','В гостиной что-то есть…','Hay algo en la sala…');
  if(f.open) return L('It is late. Go to bed.','Уже поздно. Иди спать.','Es tarde. Ve a la cama.');
@@ -402,7 +411,7 @@ function render(){
  $('bBack').style.visibility=R.back && !(S.room==='oth')?'visible':'hidden';
  let name=R.img(); if(MISSING[name]) name=MISSING[name]; const src='img/'+name+'.jpg';
  if(bg.getAttribute('src')!==src){ bg.style.opacity=0; const im=new Image(); im.onload=()=>{ bg.src=src; bg.style.opacity=1; sc.querySelector('.ph')&&sc.querySelector('.ph').remove(); }; im.onerror=()=>{ const base=name.split('-')[0]; if(base!==name){ MISSING[name]=base; return render(); } bg.removeAttribute('src'); if(!sc.querySelector('.ph')){ const p=document.createElement('div'); p.className='ph'; sc.insertBefore(p,$('zones')); } sc.querySelector('.ph').textContent=tx(R.n); }; im.src=src; }
- sc.classList.toggle('night',!!S.night && S.room!=='oth' && S.room!=='sew' && S.room!=='liv');
+ sc.classList.toggle('night',!!S.night && S.room!=='oth' && S.room!=='sew' && S.room!=='liv' && S.room!=='gar');
  sc.classList.toggle('warm',!!R.warm);
  const zs=$('zones'); zs.innerHTML='';
  R.z.forEach(z=>{ if(z.show && !z.show()) return; const d=document.createElement('div'); d.className='z'+(z.go?' exit':''); const [x,y,w,h]=typeof z.r==='function'?z.r():z.r;
@@ -416,9 +425,9 @@ function render(){
 function go(r){ if(S.night && r==='kit' && S.ch===2){ return say([L('The kitchen is dark and empty. The blue light is in the living room.','На кухне темно и пусто. Синий свет — в гостиной.','La cocina está oscura y vacía. La luz azul está en la sala.')]); }
  if(S.night && r==='kit'){ return say([L("The kitchen is dark. I don't go there. The sound comes from the living room.",'На кухне темно. Не пойду туда. Звук идёт из гостиной.','La cocina está oscura. El sonido viene de la sala.')]); }
  sfx(r==='oth'?'whoosh':'step'); S.room=r; S.sel=null; save(); render(); enterRoom(); }
-function enterRoom(){ music();
+function enterRoom(){ music(); if(S.ch===3 && enter3()) return;
  if(S.room==='sew' && !S.f.sewin){ S.f.sewin=1; save(); say([L('I climb the creaky stairs. Up, up, up…','Поднимаюсь по скрипучей лестнице. Вверх, вверх, вверх…','Subo la escalera que cruje. Arriba, arriba…'),L('A secret room. It smells of wax and dust. Everywhere — red thread.','Тайная комната. Пахнет воском и пылью. Повсюду — красные нитки.','Un cuarto secreto. Huele a cera y polvo. Hilo rojo por todas partes.')]); } }
-function music(){ if(S.room==='sew'){ setSong(S.f.sawp?'dread':'other'); setAmb('sew'); } else if(S.room==='oth'){ setSong(S.f.offer?'dread':'other'); setAmb('other'); } else if(S.night){ setSong('night'); setAmb('night'); } else { setSong('day'); setAmb('rain'); } }
+function music(){ if(S.room==='gar'){ setSong('night'); setAmb('night'); } else if(S.room==='sew'){ setSong(S.f.sawp?'dread':'other'); setAmb('sew'); } else if(S.room==='oth'){ setSong(S.f.offer?'dread':'other'); setAmb('other'); } else if(S.night){ setSong('night'); setAmb('night'); } else { setSong('day'); setAmb('rain'); } }
 
 // ===================== STORY =====================
 const me=t=>({w:'me',t}), mom=t=>({w:'mom',t}), dad=t=>({w:'dad',t}), host=t=>({w:'host',t});
@@ -426,6 +435,7 @@ const NOPE=[L("That doesn't work.",'Так не получится.','Eso no fun
 function act(id){
  const f=S.f, sel=S.sel;
  if(!sel && S.ch===2 && act2(id)) return;
+ if(!sel && S.ch===3 && act3(id)) return;
  if(sel){ if(useItem(id,sel)) { S.sel=null; drawBag(); save(); render(); return; } S.sel=null; drawBag(); sfx('no'); return say([NOPE[Math.random()*3|0]]); }
  switch(id){
  // ---- my room ----
@@ -476,7 +486,7 @@ function act(id){
   return say([host(L('Not yet, {n}. I have a present for you first. Come here.','Ещё рано, {n}. Сначала у меня для тебя подарок. Подойди.','Todavía no, {n}. Primero un regalo.'))]);
  }
 }
-function useItem(id,k){ const f=S.f; if(S.ch===2) return useItem2(id,k);
+function useItem(id,k){ const f=S.f; if(S.ch===2) return useItem2(id,k); if(S.ch===3) return useItem3(id,k);
  if(k==='scis' && id==='wall' && !f.paper){ sfx('snip'); f.paper=1; take('scis'); setTimeout(()=>say([L('Snip, snip… The paper falls down.','Чик, чик… Обои падают.','Tris, tras… El papel cae.'),L('A TINY DOOR! Smaller than me!','МАЛЕНЬКАЯ ДВЕРЦА! Меньше меня!','¡UNA PUERTECITA!'),dad(L('Well, look at that!','Ого, вот это да!','¡Mira eso!'))]),50); return true; }
  if(k==='stool' && id==='shelf' && !f.tin){ sfx('step'); f.tin=1; setTimeout(()=>{ give('key'); say([L('I stand on the stool… and open the tin box.','Встаю на табуретку… и открываю коробку.','Me subo… y abro la caja.'),L('Inside: an old black key. It is cold, like ice.','Внутри старый чёрный ключ. Холодный, как лёд.','Dentro: una llave negra, fría como el hielo.')]); },50); take('stool'); return true; }
  if(k==='key' && id==='wall' && f.paper && !f.open){ sfx('key'); f.open=1; take('key'); setTimeout(()=>{ sfx('door'); say([L('Click. The tiny door opens…','Щёлк. Дверца открывается…','Clic. La puertecita se abre…'),{t:L('…BRICKS. A wall of bricks. A door to nowhere.','…КИРПИЧИ. Стена из кирпичей. Дверь в никуда.','…LADRILLOS. Una puerta a ninguna parte.'),s:'thud'},dad(L('Ha! Somebody closed it long ago. Okay, kiddo, it is late. Soon bed.','Ха! Кто-то давно её заложил. Ладно, малыш, уже поздно. Скоро спать.','¡Ja! Bueno, es tarde. A la cama pronto.'))]); },50); return true; }
@@ -651,6 +661,148 @@ function runHome(){ const f=S.f;
 }
 function showCard2(){ $('card').style.backgroundImage='url(img/ui-ch2.jpg)'; $('cT').textContent=tx(L('End of Chapter 2','Конец Главы 2','Fin del Capítulo 2'));
  $('cP').innerHTML=tx(L('"Where are Mom and Dad?"<br><br>Coming next — Chapter 3: <i>The Lost Children</i>','«Где мама и папа?»<br><br>Скоро — Глава 3: <i>Пропавшие дети</i>','«¿Dónde están mamá y papá?»<br><br>Próximamente — Capítulo 3: <i>Los niños perdidos</i>'));
+ $('cB').textContent=tx(L('Go to Chapter 3 →','Перейти к Главе 3 →','Ir al Capítulo 3 →')); CARDNEXT=()=>startGame(false,3);
+ $('card').classList.add('show'); sfx('chime'); }
+
+// ===================== CHAPTER 3: THE LOST CHILDREN =====================
+const tim=t=>({w:'tim',t}), maya=t=>({w:'maya',t}), ella=t=>({w:'ella',t});
+const NAMES3=['ntim','nmaya','nella'];
+function tied3(){ return NAMES3.filter(k=>S.f['tie_'+k]).length; }
+function found3(){ return NAMES3.filter(k=>S.f['got_'+k]).length; }
+function startCh3(){ setSong('silent');
+ chapIntro(3,()=>{ music();
+  say([L('A week has passed. Mom and Dad are fine. The tiny door is bricked up again.','Прошла неделя. С мамой и папой всё хорошо. Маленькая дверца снова заложена кирпичами.','Ha pasado una semana. Mamá y papá están bien. La puertecita está tapiada otra vez.'),
+   L('I almost believe it was all a dream.','Я почти поверила, что всё это был сон.','Casi creo que todo fue un sueño.'),
+   L('But tonight I wake up. Somebody is singing. Children. Very, very quietly…','Но этой ночью я просыпаюсь. Кто-то поёт. Дети. Очень-очень тихо…','Pero esta noche me despierto. Alguien canta. Niños. Muy, muy bajito…'),
+   {t:L('"Find our names… find our names…"','«Найди наши имена… найди наши имена…»','«Encuentra nuestros nombres… encuentra nuestros nombres…»'),s:'whisper'},
+   me(L('Who is there?','Кто здесь?','¿Quién está ahí?'))]); }); }
+function goal3(){ const f=S.f;
+ if(f.won) return L('Home again','Снова дома','En casa otra vez');
+ if(S.room==='bed'||S.room==='hall'||S.room==='kit') return L('Follow the singing','Иди на пение','Sigue el canto');
+ if(S.room==='liv') return L('The wall… the tunnel?','Стена… тоннель?','La pared… ¿el túnel?');
+ if(!f.crow3) return S.room==='sew'?L('Somebody taps on the window…','Кто-то стучит в окошко…','Alguien toca la ventana…'):L('Follow the singing upstairs','Иди на пение наверх','Sigue el canto arriba');
+ const t=tied3(), g=found3();
+ if(g>t) return L('Give the names back to the dolls','Верни имена куклам','Devuelve los nombres a las muñecas');
+ return {en:'Find the three names ('+t+'/3)',ru:'Найди три имени ('+t+'/3)',es:'Encuentra los tres nombres ('+t+'/3)'};
+}
+function enter3(){ const f=S.f;
+ if(S.room==='oth' && !f.oth3){ f.oth3=1; save(); say([L('The other house. Empty. The fire is burning. The table is set… for one. For me.','Другой дом. Пусто. Горит огонь. Стол накрыт… на одного. Для меня.','La otra casa. Vacía. Arde el fuego. La mesa está puesta… para una. Para mí.'),
+  L('Where is the Hostess?','Где Хозяйка?','¿Dónde está la Anfitriona?'),{t:L('The singing comes from upstairs. From the sewing room.','Пение доносится сверху. Из швейной комнаты.','El canto viene de arriba. Del cuarto de costura.'),s:'whisper'}]); return true; }
+ if(S.room==='sew' && !f.sew3in){ f.sew3in=1; save(); say([L('The sewing room. The glass cabinet is empty now. Only cut red strings.','Швейная комната. Стеклянный шкаф теперь пуст. Только обрезанные красные нитки.','El cuarto de costura. La vitrina está vacía. Solo hilos rojos cortados.'),
+  {t:L('The singing stops. All the dolls on the shelf are looking at me.','Пение стихает. Все куклы на полке смотрят на меня.','El canto se para. Todas las muñecas del estante me miran.'),s:'sting'}]); return true; }
+ if(S.room==='gar' && !f.garin){ f.garin=1; save(); say([L('I climb out of the low window. A garden!','Я вылезаю через низкое окно. Сад!','Salgo por la ventana baja. ¡Un jardín!'),
+  L('The moon is much too big. The flowers glow. And it is so quiet. Not even crickets.','Луна слишком большая. Цветы светятся. И так тихо. Даже сверчков нет.','La luna es demasiado grande. Las flores brillan. Y hay tanto silencio. Ni grillos.')]); return true; }
+ return false;
+}
+function act3(id){ const f=S.f, Y=(l,cb,ch)=>{ say(l,cb,ch); return true; };
+ switch(id){
+ // ---- home, night ----
+ case 'desk': return Y([L('My notebook. I drew the crow in it yesterday. It looks… worried.','Моя тетрадка. Вчера я нарисовала в ней ворону. Она выглядит… встревоженной.','Mi cuaderno. Ayer dibujé al cuervo. Parece… preocupado.')]);
+ case 'win': return Y([L('The crow is on the fence. In the middle of the night. It looks at the living room window.','Ворона на заборе. Посреди ночи. Она смотрит на окно гостиной.','El cuervo está en la valla. En plena noche. Mira la ventana de la sala.')]);
+ case 'boxes': return Y([L('My boxes. All unpacked now. Only my old raincoat is left.','Мои коробки. Уже всё разобрано. Остался только старый дождевик.','Mis cajas. Ya está todo desempacado.')]);
+ case 'draw': f.drew=1; save(); render(); sfx('whisper'); return Y([L('The old drawing of the tiny door. But now there is more on it!','Старый рисунок с маленькой дверцей. Но теперь на нём что-то новое!','El dibujo viejo de la puertecita. ¡Pero ahora hay algo más!'),
+  L('Three children are drawn next to the door: a boy in a cap, a girl with pigtails, a girl with a big bow.','Рядом с дверцей нарисованы трое детей: мальчик в кепке, девочка с косичками, девочка с большим бантом.','Junto a la puerta hay tres niños: un niño con gorra, una niña con coletas y una niña con un gran lazo.'),
+  L('Under each child there is a little hole. Somebody cut out their names with scissors.','Под каждым ребёнком — дырочка. Кто-то вырезал их имена ножницами.','Bajo cada niño hay un agujerito. Alguien recortó sus nombres con tijeras.'),
+  me(L('The girl with the bow… Is that "E."?','Девочка с бантом… Это та самая «Э.»?','La niña del lazo… ¿Es «E.»?'))]);
+ case 'bedb': return Y([L('I cannot sleep. Not with that singing.','Я не могу уснуть. Не с этим пением.','No puedo dormir con ese canto.')]);
+ case 'front': return Y([L('The front door is locked. The singing does not come from outside.','Входная дверь заперта. Пение идёт не с улицы.','La puerta está cerrada. El canto no viene de fuera.')]);
+ case 'coats': return Y([L('Mom and Dad are asleep upstairs. I can hear Dad snoring. Good.','Мама и папа спят наверху. Слышно, как папа храпит. Хорошо.','Mamá y papá duermen arriba. Oigo a papá roncar. Bien.')]);
+ case 'shelf': return Y([L('The empty tin box.','Пустая жестяная коробка.','La caja de lata vacía.')]);
+ case 'clock': sfx('dong12'); return Y([L('DONG! Midnight. The clock strikes by itself. Nobody wound it.','БОМ! Полночь. Часы бьют сами. Никто их не заводил.','¡DONG! Medianoche. El reloj suena solo.')]);
+ case 'sofa': return Y([L('The sofa. Something small and red lies on the cushion… a thread.','Диван. На подушке лежит что-то маленькое и красное… нитка.','El sofá. En el cojín hay algo rojo… un hilo.')]);
+ case 'fire': return Y([L('The cold fireplace. The singing is louder here. It comes from the wall.','Холодный камин. Здесь пение громче. Оно идёт из стены.','La chimenea fría. Aquí el canto suena más. Viene de la pared.')]);
+ case 'wall': tunnel3(); return true;
+ // ---- the other house ----
+ case 'food': if(f.got_nella) return Y([L('The cut cake. It does not smell of cherries any more. It smells of dust.','Разрезанный торт. Он больше не пахнет вишней. Он пахнет пылью.','La tarta cortada. Ya no huele a cerezas. Huele a polvo.')]);
+  f.cake=1; save(); return Y([L('The cherry cake. I will NOT eat it.','Вишнёвый торт. Я его НЕ буду есть.','La tarta de cerezas. NO me la voy a comer.'),L('But wait… a tiny white corner of cloth sticks out of it. Something is baked inside!','Но стоп… из него торчит крошечный белый уголок ткани. Внутри что-то запечено!','Pero espera… sale una esquinita de tela blanca. ¡Hay algo dentro!')]);
+ case 'tdoor': return Y([L('The way home. Not yet. The children first.','Дорога домой. Ещё рано. Сначала дети.','El camino a casa. Todavía no. Primero los niños.')]);
+ case 'oclock': return Y([L('Twelve o’clock. Always twelve here.','Двенадцать часов. Здесь всегда двенадцать.','Las doce. Aquí siempre son las doce.')]);
+ // ---- sewing room ----
+ case 'swin': if(!f.crow3){ f.crow3=1; save(); render(); sfx('tick'); return Y([L('Tap. Tap. The crow!','Тук. Тук. Ворона!','Toc. Toc. ¡El cuervo!'),
+   crow(L('Kar! So you heard them too. Good.','Кар! Значит, ты тоже их слышала. Хорошо.','¡Cra! Así que tú también los oíste. Bien.')),
+   crow(L('These dolls were children. Long, long ago. She took them, one by one.','Эти куклы были детьми. Давным-давно. Она забрала их, одного за другим.','Estas muñecas eran niños. Hace mucho. Ella se los llevó uno a uno.')),
+   crow(L('Then she cut out their names. Without a name you forget who you are. And you can never go home.','Потом она вырезала их имена. Без имени забываешь, кто ты. И уже никогда не вернёшься домой.','Luego recortó sus nombres. Sin nombre olvidas quién eres. Y no puedes volver a casa.')),
+   me(L('Where are their names?','Где их имена?','¿Dónde están sus nombres?')),
+   crow(L('Hidden. One — in the deep. One — where somebody swung. One — in something sweet.','Спрятаны. Одно — в глубине. Одно — там, где кто-то качался. Одно — в чём-то сладком.','Escondidos. Uno, en lo hondo. Otro, donde alguien se columpiaba. Otro, en algo dulce.')),
+   crow(L('Hurry! She went out to find a new child. She will be back.','Скорее! Она ушла искать нового ребёнка. Она вернётся.','¡Rápido! Salió a buscar a otro niño. Volverá.'))]); }
+  return Y([crow(L('Kar! In the deep. Where somebody swung. In something sweet. Hurry!','Кар! В глубине. Там, где качались. В сладком. Скорее!','¡Cra! En lo hondo. Donde se columpiaban. En algo dulce. ¡Rápido!'))]);
+ case 'scis2': f.bscis=1; give('bscis'); render(); return Y([L('The big silver scissors. I take them again.','Большие серебряные ножницы. Снова беру их.','Las tijeras de plata. Las cojo otra vez.')]);
+ case 'mach': if(!f.reel){ f.reel=1; give('reel'); return Y([{t:L('The sewing machine. Tik-tik-tik… it stops.','Швейная машинка. Тик-тик-тик… и замерла.','La máquina de coser. Tic-tic-tic… y se para.'),s:'sew'},L('I take the big spool of red thread from it. Long and very strong.','Снимаю с неё большую катушку красной нитки. Длинной и очень крепкой.','Cojo el carrete grande de hilo rojo. Largo y muy fuerte.')]); }
+  return Y([L('The machine is quiet now.','Машинка теперь молчит.','La máquina está callada.')]);
+ case 'pins': if(!f.hook){ f.hook=1; give('hook'); return Y([L('The pincushion. The pins bite — but at the very edge there is one big bent pin. I pull it out carefully.','Подушечка с иголками. Иголки кусаются — но с самого краю торчит одна большая гнутая булавка. Осторожно вытаскиваю её.','El alfiletero. Los alfileres muerden, pero en el borde hay un alfiler grande y doblado. Lo saco con cuidado.'),L('It looks like a fishing hook.','Похожа на рыболовный крючок.','Parece un anzuelo.')]); }
+  return Y([L('Only sharp, biting pins now.','Теперь только острые кусачие иголки.','Solo alfileres que muerden.')]);
+ case 'cab': return Y([L('The empty cabinet. Here Mom and Dad were hanging. Never again.','Пустой шкаф. Здесь висели мама и папа. Больше никогда.','La vitrina vacía. Aquí colgaban mamá y papá. Nunca más.')]);
+ case 'dolls': sfx('whisper'); { const t=tied3();
+  if(t===3) { finale3(); return true; }
+  if(!f.crow3) return Y([L('So many dolls. Three of them are trembling. A boy in a cap. A girl with pigtails. A girl with a big bow.','Сколько кукол. Три из них дрожат. Мальчик в кепке. Девочка с косичками. Девочка с большим бантом.','Cuántas muñecas. Tres tiemblan. Un niño con gorra. Una niña con coletas. Una niña con lazo.'),{t:L('"Find our names…"','«Найди наши имена…»','«Encuentra nuestros nombres…»'),s:'whisper'}]);
+  return Y([L('The three dolls wait. On each collar there is a little empty place for a name.','Три куклы ждут. На воротничке у каждой — пустое место для имени.','Las tres muñecas esperan. En cada cuello hay un hueco para un nombre.'),{t:{en:'Names given back: '+t+' of 3.',ru:'Имён возвращено: '+t+' из 3.',es:'Nombres devueltos: '+t+' de 3.'}}]); }
+ // ---- garden ----
+ case 'well': if(f.got_ntim) return Y([L('The deep, dark well. Empty now.','Глубокий тёмный колодец. Теперь пустой.','El pozo hondo y oscuro. Ahora vacío.')]);
+  f.wellseen=1; save(); return Y([L('A deep, deep well. Far below, on the black water, floats something pale and small. A cloth tag!','Глубокий-глубокий колодец. Далеко внизу на чёрной воде плавает что-то маленькое и светлое. Тряпичная бирка!','Un pozo muy hondo. Abajo, en el agua negra, flota algo pequeño y claro. ¡Una etiqueta de tela!'),L('The bucket rope is rotten. I need a long string… and a hook.','Верёвка у ведра сгнила. Мне нужна длинная нитка… и крючок.','La cuerda del cubo está podrida. Necesito un hilo largo… y un gancho.')]);
+ case 'scare': return Y([L('A scarecrow with a sewn smile. He wears a small boy’s cap. A real boy’s cap.','Пугало с пришитой улыбкой. На нём маленькая мальчишеская кепка. Настоящая.','Un espantapájaros con sonrisa cosida. Lleva una gorra de niño. De verdad.'),
+  {t:L('His straw finger points at the well. Did he move?','Его соломенный палец показывает на колодец. Он что, пошевелился?','Su dedo de paja señala el pozo. ¿Se ha movido?'),s:'whisper'}]);
+ case 'swing': if(f.got_nmaya) return Y([L('The swing creaks softly. Back and forth. Nobody is on it.','Качели тихо скрипят. Туда-сюда. На них никого нет.','El columpio cruje. Adelante y atrás. No hay nadie.')]);
+  return Y([L('An old swing. Somebody swung here a long time ago.','Старые качели. Кто-то качался здесь давным-давно.','Un columpio viejo. Alguien se columpió aquí hace mucho.'),L('The cushion has a little pocket. It is sewn shut with red thread. Something rustles inside.','На подушке есть кармашек. Он зашит красной ниткой. Внутри что-то шуршит.','El cojín tiene un bolsillito cosido con hilo rojo. Dentro algo cruje.')]);
+ case 'arch': return Y([L('The path goes into the fog… and I come back to the same garden. Her world is very small.','Тропинка уходит в туман… и я возвращаюсь в тот же сад. Её мир совсем маленький.','El camino entra en la niebla… y vuelvo al mismo jardín. Su mundo es muy pequeño.')]);
+ case 'moon': return Y([L('The moon is too big. And it looks like a big white button.','Луна слишком большая. И похожа на большую белую пуговицу.','La luna es demasiado grande. Parece un gran botón blanco.')]);
+ case 'flow': return Y([L('The flowers glow and turn their heads after me. Creepy.','Цветы светятся и поворачивают головки мне вслед. Жутко.','Las flores brillan y giran la cabeza hacia mí. Qué miedo.')]);
+ }
+ return false;
+}
+function gotName(k,lines){ S.f['got_'+k]=1; give(k); save(); render(); sfx('chime'); say(lines.concat([L('Now I must give it back to the right doll.','Теперь надо вернуть её нужной кукле.','Ahora debo devolverla a la muñeca correcta.')])); }
+function useItem3(id,k){ const f=S.f;
+ if((k==='hook'||k==='reel') && id==='well' && !f.got_ntim){
+  if(!(S.inv.includes('hook')&&S.inv.includes('reel'))){ setTimeout(()=>say([k==='hook'?L('A hook! But I need a long, long string for it.','Крючок есть! Но к нему нужна длинная-длинная нитка.','¡Un gancho! Pero necesito un hilo muy largo.'):L('A long thread! But I need something to catch the tag with.','Длинная нитка! Но нужно чем-то подцепить бирку.','¡Un hilo largo! Pero necesito algo para pescar la etiqueta.')]),50); return true; }
+  take('hook'); take('reel'); setTimeout(()=>gotName('ntim',[L('I tie the bent pin to the red thread. A fishing line!','Привязываю гнутую булавку к красной нитке. Удочка!','Ato el alfiler al hilo rojo. ¡Una caña de pescar!'),L('Down… down… down… I catch it! A wet little tag.','Вниз… вниз… вниз… Поймала! Мокрая маленькая бирка.','Abajo… abajo… ¡La pesco! Una etiqueta mojada.'),{t:L('Sewn on it in faded letters: TIM.','На ней выцветшими буквами вышито: ТИМ.','Bordado con letras gastadas: TIM.'),s:'whisper'}]),50); return true; }
+ if(k==='bscis' && id==='swing' && !f.got_nmaya){ setTimeout(()=>{ sfx('snip'); gotName('nmaya',[L('Snip! I cut the red stitches on the little pocket.','Чик! Разрезаю красные стежки на кармашке.','¡Tris! Corto las puntadas del bolsillito.'),{t:L('Inside — a tag with a tiny flower. Sewn on it: MAYA.','Внутри — бирка с крошечным цветочком. На ней вышито: МАЙЯ.','Dentro, una etiqueta con una florecita. Bordado: MAYA.'),s:'whisper'}]); },50); return true; }
+ if(k==='bscis' && id==='food' && !f.got_nella){ setTimeout(()=>{ sfx('snip'); gotName('nella',[L('I cut the cake with the big scissors. No cherries inside. No cream.','Разрезаю торт большими ножницами. Внутри ни вишен, ни крема.','Corto la tarta con las tijeras. Dentro no hay cerezas ni nata.'),L('Only a rolled-up ribbon of cloth, like a little letter.','Только свёрнутая тряпичная ленточка, как маленькое письмо.','Solo una cinta de tela enrollada, como una cartita.'),{t:L('Sewn on it: ELLA. E.! The girl who wrote me the notes!','На ней вышито: ЭЛЯ. Э.! Девочка, которая писала мне записки!','Bordado: ELLA. ¡E.! ¡La niña que me escribía notas!'),s:'whisper'}]); },50); return true; }
+ if(NAMES3.includes(k) && id==='dolls'){ take(k); f['tie_'+k]=1; save(); const t=tied3();
+  const who={ntim:L('the boy in the cap','мальчика в кепке','al niño de la gorra'),nmaya:L('the girl with pigtails','девочки с косичками','a la niña de las coletas'),nella:L('the girl with the big bow','девочки с большим бантом','a la niña del lazo')}[k];
+  setTimeout(()=>{ sfx('sew'); say([{en:'I tie the name tag to the collar of '+tx(who)+'.',ru:'Привязываю бирку к воротничку '+tx(who)+'.',es:'Ato la etiqueta al cuello de '+tx(who)+'.'},
+   {t:L('The doll sighs. Its eyes shine for a moment. It remembers!','Кукла вздыхает. Глаза на миг светятся. Она вспомнила!','La muñeca suspira. Sus ojos brillan un momento. ¡Se acuerda!'),s:'chime'}],t===3?()=>setTimeout(finale3,300):null); },50); return true; }
+ return false;
+}
+function tunnel3(){
+ say([L('The bricks are gone. The blue tunnel is open. The singing comes from there.','Кирпичей нет. Синий тоннель открыт. Пение идёт оттуда.','Los ladrillos no están. El túnel azul está abierto. El canto viene de ahí.')],null,[
+  [L('Crawl inside','Залезть внутрь','Entrar'),()=>{ setSong('silent'); setAmb('tunnel'); sfx('whoosh'); fade(L('I crawl… and crawl… and crawl…','Ползу… ползу… ползу…','Gateo… y gateo…'),2000,()=>{ S.room='oth'; save(); render(); music(); },()=>enterRoom()); }],
+  [L('Not now','Не сейчас','Ahora no'),()=>{}]]);
+}
+function finale3(){ setSong('silent');
+ say([L('All three names are back. The three dolls tremble. Their red stitches creak…','Все три имени вернулись. Три куклы дрожат. Их красные стежки скрипят…','Los tres nombres han vuelto. Las tres muñecas tiemblan. Sus puntadas crujen…'),
+  ()=>{ setSong('dread'); shake(); sfx('sting'); },
+  host(L('My dolls! What have you done, you naughty girl?','Мои куклы! Что ты наделала, гадкая девчонка?','¡Mis muñecas! ¿Qué has hecho, niña mala?')),
+  L('The Hostess is in the doorway. She is taller than ever. Her smile is held by only a few threads.','Хозяйка в дверях. Выше, чем когда-либо. Её улыбка держится всего на нескольких нитках.','La Anfitriona está en la puerta. Más alta que nunca. Su sonrisa se sujeta con pocos hilos.'),
+  host(L('Listen, darling. Let us make a deal. Stay here with me forever — and I will let them all go. I promise.','Послушай, милая. Давай договоримся. Останься со мной навсегда — и я отпущу их всех. Обещаю.','Escucha, cariño. Hagamos un trato. Quédate conmigo para siempre y los dejaré ir a todos. Lo prometo.'))],null,[
+  [L('Stay, so they go free','Остаться, чтобы их отпустили','Quedarme para que los libere'),badEnd3],
+  [L('Call their names!','Позвать их по именам!','¡Llamarlos por su nombre!'),winEnd3]]);
+}
+function badEnd3(){ sfx('bad'); shake(); setSong('silent');
+ say([host(L('Promises, darling? I sew promises shut.','Обещания, милая? Обещания я зашиваю.','¿Promesas, cariño? Las promesas las coso.'))],()=>{
+  cutscene([
+   {img:'cs-b3',song:'dread',s:'snip',kb:0,lines:[L('Snip. Her silver scissors are cold.','Чик. Её серебряные ножницы холодные.','Tris. Sus tijeras de plata están frías.'),L('She cuts the little name tag off my cardigan. It falls into the dark.','Она отрезает бирку с моего кардигана. Бирка падает в темноту.','Corta la etiqueta de mi chaqueta. Cae en la oscuridad.'),{t:L('What… what was my name?','Как… как меня звали?','¿Cómo… cómo me llamaba?'),s:'bad'},L('On the shelf, three dolls cry tiny cloth tears.','На полке три куклы плачут крошечными тряпичными слезами.','En el estante, tres muñecas lloran lagrimitas de tela.')]}
+  ],()=>fade(TRY,1800,()=>render(),()=>{ music(); say([L('…I am back by the dolls. I know my name. ARIANA. And I will never trust her promises!','…Я снова у кукол. Я знаю своё имя. АРИАНА. И я никогда не поверю её обещаниям!','…Vuelvo a estar junto a las muñecas. Sé mi nombre. ARIANA. ¡Y nunca creeré sus promesas!')],()=>finale3()); }));
+ });
+}
+function winEnd3(){ const f=S.f;
+ say([me(L('No! TIM! MAYA! ELLA! Wake up!','Нет! ТИМ! МАЙЯ! ЭЛЯ! Проснитесь!','¡No! ¡TIM! ¡MAYA! ¡ELLA! ¡Despertad!'))],()=>{
+  cutscene([
+   {img:'cs-e3a',song:'day',s:'chime',kb:2,lines:[L('Ping! Ping! Ping! The red stitches fall away from their smiles.','Дзынь! Дзынь! Дзынь! Красные стежки слетают с их улыбок.','¡Ping! ¡Ping! ¡Ping! Las puntadas rojas caen de sus sonrisas.'),L('Three children jump down from the shelf. Real children! Warm and glowing.','С полки спрыгивают трое детей. Настоящие дети! Тёплые и светящиеся.','Tres niños saltan del estante. ¡Niños de verdad! Cálidos y brillantes.'),
+    tim(L('I am Tim! I remember! I had a dog called Biscuit!','Я Тим! Я вспомнил! У меня была собака Бисквит!','¡Soy Tim! ¡Me acuerdo! ¡Tenía un perro llamado Galleta!')),maya(L('I am Maya! I love strawberries!','А я Майя! Я люблю клубнику!','¡Soy Maya! ¡Me encantan las fresas!')),
+    ella(L('And I am Ella. Ariana… you found us. Thank you.','А я Эля. Ариана… ты нашла нас. Спасибо.','Y yo soy Ella. Ariana… nos encontraste. Gracias.'))]},
+   {img:'cs-e3b',song:'dread',amb:'tunnel',s:'whoosh',kb:0,lines:[host(L('NO! They are MINE!','НЕТ! Они МОИ!','¡NO! ¡Son MÍOS!')),L('But her world is coming apart like old knitting. The walls, the fire, the cake — all turn into flying threads.','Но её мир распускается, как старое вязание. Стены, огонь, торт — всё превращается в летящие нитки.','Pero su mundo se deshace como un punto viejo. Las paredes, el fuego, la tarta: todo se vuelve hilos.'),
+    crow(L('Kar! Run! To the tunnel! Hold hands!','Кар! Бегите! В тоннель! Держитесь за руки!','¡Cra! ¡Corred! ¡Al túnel! ¡Daos la mano!')),{t:L('We run. Four children, hand in hand.','Мы бежим. Четверо детей, рука в руке.','Corremos. Cuatro niños, de la mano.'),s:'whoosh'}]},
+   {img:'cs-e3c',song:'day',amb:'rain',s:'chime',kb:2,fn:()=>{ S.room='liv'; S.night=0; f.won=1; S.inv=[]; S.sel=null; save(); render(); },lines:[L('Dawn. Our living room. The tiny door is open. It is full of warm golden light.','Рассвет. Наша гостиная. Маленькая дверца открыта. Она полна тёплого золотого света.','Amanecer. Nuestra sala. La puertecita está abierta, llena de luz dorada.'),
+    ella(L('This light is our way home. To our own moms and dads.','Этот свет — наша дорога домой. К нашим мамам и папам.','Esta luz es nuestro camino a casa. Con nuestras mamás y papás.')),
+    ella(L('I wrote you those notes, you know. I hoped somebody brave would come.','Это я писала тебе те записки. Я надеялась, что придёт кто-то смелый.','Yo te escribí esas notas. Esperaba que viniera alguien valiente.')),
+    tim(L('Bye, Ariana!','Пока, Ариана!','¡Adiós, Ariana!')),maya(L('Bye-bye!','Пока-пока!','¡Adiós!')),
+    {t:L('The light fades. The door closes softly. Click.','Свет гаснет. Дверца тихо закрывается. Щёлк.','La luz se apaga. La puerta se cierra. Clic.'),s:'door'},
+    L('On the floor lies one last thing. A short red thread, tied in a tiny bow.','На полу лежит последняя вещь. Короткая красная нитка, завязанная крошечным бантиком.','En el suelo queda una última cosa. Un hilo rojo con un lacito.'),
+    {t:L('It is warm. And it twitches, like a tiny worm. Somebody is still holding the other end…','Она тёплая. И дёргается, как маленький червячок. Кто-то всё ещё держит другой конец…','Está caliente. Y se mueve como un gusanito. Alguien sigue sujetando el otro extremo…'),s:'sting'}]}
+  ],()=>{ setSong('day'); showCard3(); });
+ });
+}
+function showCard3(){ $('card').style.backgroundImage='url(img/ui-ch3.jpg)'; $('cT').textContent=tx(L('End of Chapter 3','Конец Главы 3','Fin del Capítulo 3'));
+ $('cP').innerHTML=tx(L('"The Lost Children"<br><br>Coming next — Chapter 4: <i>The Last Thread</i>','«Пропавшие дети»<br><br>Скоро — Глава 4: <i>Последняя нитка</i>','«Los niños perdidos»<br><br>Próximamente — Capítulo 4: <i>El último hilo</i>'));
  $('cB').textContent=tx(L('Back to the start','На главный экран','Al inicio'));
  CARDNEXT=()=>{ localStorage.removeItem('door-save'); showTitle(); };
  $('card').classList.add('show'); sfx('chime'); }
@@ -659,8 +811,8 @@ function showCard2(){ $('card').style.backgroundImage='url(img/ui-ch2.jpg)'; $('
 function texts(){
  document.documentElement.lang=LANG;
  $('tName').textContent=tx(L('Ariana in the Land of Nightmares','Ариана в стране кошмаров','Ariana en el país de las pesadillas'));
- $('tSub').textContent=tx(L('A spooky quest. Chapters 1–2.','Страшный квест. Главы 1–2.','Una aventura de miedo. Capítulos 1–2.'));
- $('bGo').textContent=tx(L('Chapter 1','Глава 1','Capítulo 1')); $('bCh2').textContent=tx(L('Chapter 2','Глава 2','Capítulo 2')); $('bCont').textContent=tx(L('Continue','Продолжить','Continuar'));
+ $('tSub').textContent=tx(L('A spooky quest. Chapters 1–3.','Страшный квест. Главы 1–3.','Una aventura de miedo. Capítulos 1–3.'));
+ $('bGo').textContent=tx(L('Chapter 1','Глава 1','Capítulo 1')); $('bCh2').textContent=tx(L('Chapter 2','Глава 2','Capítulo 2')); $('bCh3').textContent=tx(L('Chapter 3','Глава 3','Capítulo 3')); $('bCont').textContent=tx(L('Continue','Продолжить','Continuar'));
  $('tAuth').textContent=tx(L('A game by Ariana K. · Use headphones 🎧','Игра Арианы К. · Играй в наушниках 🎧','Un juego de Ariana K. · Usa auriculares 🎧'));
  document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('act',b.dataset.l===LANG));
  $('mT').textContent=tx(L('Menu','Меню','Menú'));
@@ -678,8 +830,8 @@ function texts(){
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ LANG=b.dataset.l; localStorage.setItem('door-lang',LANG); texts(); });
 function showTitle(){ $('title').style.display='flex'; texts(); if(AU.c){ setSong('day'); setAmb('rain'); } }
 // loading screen + chapter title screens (v5)
-const CHN={1:L('The Tiny Door','Маленькая дверца','La puertecita'),2:L('Where are Mom and Dad?','Где мама и папа?','¿Dónde están mamá y papá?')};
-const IMGS=['ui-ch1','ui-ch2','bed','hall','kit','kit-ns','kit-empty','liv','liv-door','liv-bricks','liv-night','liv-empty','oth','oth-offer','oth-empty','sew','sew-open','cs-b1a','cs-b1b','cs-e1a','cs-e1b','cs-b2','cs-e2a','cs-e2b','cs-e2c'];
+const CHN={1:L('The Tiny Door','Маленькая дверца','La puertecita'),2:L('Where are Mom and Dad?','Где мама и папа?','¿Dónde están mamá y papá?'),3:L('The Lost Children','Пропавшие дети','Los niños perdidos')};
+const IMGS=['ui-ch1','ui-ch2','bed','hall','kit','kit-ns','kit-empty','liv','liv-door','liv-bricks','liv-night','liv-empty','oth','oth-offer','oth-empty','sew','sew-open','cs-b1a','cs-b1b','cs-e1a','cs-e1b','cs-b2','cs-e2a','cs-e2b','cs-e2c','ui-ch3','sew3','gar','liv-bricks','cs-b3','cs-e3a','cs-e3b','cs-e3c'];
 let LOADED=0;
 function preload(done){ if(LOADED) return done();
  const ld=$('load'); $('lT').textContent=tx(L('Sewing the chapter…','Пришиваем главу…','Cosiendo el capítulo…'));
@@ -706,11 +858,12 @@ function startGame(cont,ch){
 function startGame2(cont,ch){
  S=cont&&load()||fresh(ch); if(!S.ch) S.ch=1;
  $('title').style.display='none'; fit(); render();
- if(cont) return music(); if(S.ch===2) return startCh2();
+ if(cont) return music(); if(S.ch===2) return startCh2(); if(S.ch===3) return startCh3();
  chapIntro(1,()=>{ music(); say([L('We moved to this old house today.','Сегодня мы переехали в этот старый дом.','Hoy nos mudamos a esta casa vieja.'),L('It is big. It is grey. It is raining. Again.','Он большой. Он серый. И опять дождь.','Es grande. Es gris. Llueve. Otra vez.'),L('Mom and Dad are busy. And I am SO bored.','Мама и папа заняты. А мне ТАК скучно.','Mamá y papá están ocupados. Y yo me aburro MUCHO.')]); });
 }
 $('bGo').onclick=()=>startGame(false,1);
 $('bCh2').onclick=()=>startGame(false,2);
+$('bCh3').onclick=()=>startGame(false,3);
 $('bCont').onclick=()=>startGame(true);
 $('bMenu').onclick=()=>{ texts(); $('menu').classList.add('show'); };
 $('mClose').onclick=()=>{ $('menu').classList.remove('show'); $('vers').style.display='none'; };
