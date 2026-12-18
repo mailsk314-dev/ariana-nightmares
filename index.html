@@ -64,6 +64,21 @@ body.nodots .dot{display:none}
 #rain{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.2s;z-index:25;display:flex;align-items:center;justify-content:center;font-size:28px;color:#e8c98a;text-align:center;padding:20px}
 #fade.on{opacity:1;pointer-events:auto}
+#cs{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .9s;cursor:pointer;user-select:none}
+#cs.on{opacity:1;pointer-events:auto}
+#csBox{position:relative;width:min(100vw,calc((100vh - 150px)*16/9));aspect-ratio:16/9;overflow:hidden;box-shadow:0 0 60px #000}
+.csimg{position:absolute;inset:0;background:#000 center/cover no-repeat;opacity:0;transition:opacity 1.4s ease}
+.csimg.show{opacity:1}
+.csimg.kb0{animation:kb0 14s ease-out forwards}.csimg.kb1{animation:kb1 14s ease-out forwards}.csimg.kb2{animation:kb2 14s ease-out forwards}
+@keyframes kb0{from{transform:scale(1.02)}to{transform:scale(1.16)}}
+@keyframes kb1{from{transform:scale(1.16) translateX(2%)}to{transform:scale(1.04) translateX(-1%)}}
+@keyframes kb2{from{transform:scale(1.05) translateY(1.5%)}to{transform:scale(1.18) translateY(-2%)}}
+#csBox::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 120px #000c;pointer-events:none}
+#csT{min-height:110px;max-width:900px;width:100%;padding:14px 20px 10px;text-align:center;font-size:21px;line-height:1.4;color:#f1e6d0;transition:opacity .4s}
+#csT .who{color:#e8c98a;font-size:14px;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
+#csT .who.host{color:#ff9a8a}
+#csT .more{opacity:.5;font-size:14px;margin-top:6px;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.15}}
 #card{position:fixed;inset:0;z-index:35;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(#2a1030,#000);padding:20px}
 #card.show{display:flex}
 #card h2{font-size:clamp(28px,6vw,50px);color:#f3dca6;font-weight:normal;margin:0 0 10px}
@@ -120,6 +135,7 @@ body.nodots .dot{display:none}
  <div id="vers" style="display:none"></div>
 </div></div>
 
+<div id="cs"><div id="csBox"><div class="csimg" id="csA"></div><div class="csimg" id="csB"></div></div><div id="csT"></div></div>
 <div id="card"><h2 id="cT"></h2><p id="cP"></p><button id="cB"></button></div>
 
 <script>
@@ -127,6 +143,7 @@ body.nodots .dot{display:none}
 // ===================== VERSIONS =====================
 const L=(en,ru,es)=>({en,ru,es:es||en});
 const VERSIONS=[
+ ['4','2026-12-18',L('Cutscenes! The endings and the wrong choices of both chapters now play like a little film: big pictures, slow camera, music. Ariana herself appears for the first time.','Кат-сцены! Концовки и неверные выборы в обеих главах теперь показываются как маленький фильм: большие картинки, медленная камера, музыка. Впервые видно саму Ариану.','¡Escenas de película! Los finales y las elecciones equivocadas ahora se ven como una pequeña película. Por fin aparece Ariana.')],
  ['3','2026-12-18',L('Chapter 2 "Where are Mom and Dad?": Mom and Dad are gone, the clock at midnight, the Hostess\'s secret sewing room, the talking crow, the dolls with sewn smiles. No more name typing: the heroine is always Ariana.','Глава 2 «Где мама и папа?»: мама и папа пропали, часы на полночь, тайная швейная комната Хозяйки, говорящая ворона, куклы с пришитыми улыбками. Имя больше не вводится: героиню всегда зовут Ариана.','Capítulo 2 «¿Dónde están mamá y papá?»: los padres desaparecen, el reloj a medianoche, el cuarto de costura secreto, el cuervo que habla y las muñecas con sonrisas cosidas. Ya no se escribe el nombre: la heroína es siempre Ariana.')],
  ['2.1','2026-12-18',L('The game name on the start screen is now in the centre on phones too.','Название игры на начальном экране теперь по центру и на телефоне.','El nombre del juego en la pantalla de inicio ahora está centrado también en el móvil.')],
  ['2','2026-12-18',L('New puppet style: all rooms look like a little puppet theatre made of clay, cloth and thread. The Hostess now has a smile sewn on with red thread.','Новый кукольный стиль: все комнаты как маленький кукольный театр из пластилина, ткани и ниток. У Хозяйки теперь улыбка, пришитая красной ниткой.','Nuevo estilo de marionetas: las habitaciones parecen un teatrito de plastilina, tela e hilo. La Anfitriona tiene una sonrisa cosida con hilo rojo.')],
@@ -300,7 +317,28 @@ function nextLine(){
  d.style.display='block'; if(l.s) sfx(l.s);
 }
 $('dlg').onclick=()=>{ if(DQ && !(DQ.choices && !DQ.lines.length)) nextLine(); };
-function busy(){ return !!DQ || $('fade').classList.contains('on'); }
+function busy(){ return !!DQ || $('fade').classList.contains('on') || $('cs').classList.contains('on'); }
+
+// ===================== CUTSCENES =====================
+// frames: [{img, lines:[...], song, amb, s (sound), fn (runs when the frame starts), kb (0-2 camera move)}]
+function cutscene(frames,done){
+ const cs=$('cs'), T=$('csT'); let fi=-1, li=0, layer=0, lock=0;
+ frames.forEach(F=>{ const im=new Image(); im.src='img/'+F.img+'.jpg'; });
+ $('csA').className='csimg'; $('csB').className='csimg'; T.innerHTML='';
+ const line=()=>{ const l=(frames[fi].lines||[])[li]; if(!l){ T.innerHTML='<div class="more">▼</div>'; return; }
+  const who=l.w?(typeof WHO[l.w]==='function'?WHO[l.w]():tx(WHO[l.w])):'';
+  T.style.opacity=0; setTimeout(()=>{ T.innerHTML=(who?'<div class="who'+(l.w==='host'?' host':'')+'">'+who+'</div>':'')+'<div>'+tx(l.t||l)+'</div><div class="more">▼</div>'; T.style.opacity=1; },180);
+  if(l.s) sfx(l.s); };
+ const frame=()=>{ fi++; if(fi>=frames.length) return finish(); const F=frames[fi];
+  if(F.song!==undefined) setSong(F.song); if(F.amb) setAmb(F.amb); if(F.s) sfx(F.s); if(F.fn) F.fn();
+  layer^=1; const el=$(layer?'csA':'csB'), other=$(layer?'csB':'csA');
+  el.style.backgroundImage='url(img/'+F.img+'.jpg)'; el.className='csimg'; void el.offsetWidth; el.className='csimg show kb'+(F.kb!=null?F.kb:fi%3);
+  other.classList.remove('show'); li=0; lock=Date.now()+900; line(); };
+ const finish=()=>{ cs.onclick=null; T.style.opacity=0; cs.classList.remove('on'); setTimeout(()=>{ if(done) done(); },900); };
+ cs.onclick=()=>{ if(Date.now()<lock) return; lock=Date.now()+350; li++; if(li<(frames[fi].lines||[]).length) line(); else frame(); };
+ cs.classList.add('on'); setTimeout(frame,400);
+}
+const TRY=L('Wrong choice.<br><br><small>Try again.</small>','Неверный выбор.<br><br><small>Попробуй ещё раз.</small>','Elección equivocada.<br><br><small>Inténtalo otra vez.</small>');
 
 // ===================== UI helpers =====================
 let tipT; function tip(s){ const t=$('tip'); t.textContent=s; t.style.opacity=1; clearTimeout(tipT); tipT=setTimeout(()=>t.style.opacity=0,2200); }
@@ -441,17 +479,18 @@ function hostTalk(){ const f=S.f;
 }
 function badEnd(){ sfx('bad'); shake(); setSong('silent');
  say([host(L('Wonderful! Hold still, darling…','Чудесно! Не шевелись, милая…','¡Maravilloso! Quieta, cariño…'))],()=>{
-  fade(L('The light goes out.<br><br><small>Wrong choice. Try again.</small>','Свет гаснет.<br><br><small>Неверный выбор. Попробуй ещё раз.</small>','La luz se apaga.<br><br><small>Elige otra vez.</small>'),2600,()=>{ S.f.offer=0; save(); render(); },()=>music());
+  cutscene([
+   {img:'cs-b1a',song:'dread',s:'sting',kb:0,lines:[host(L('Sit still, {n}. It will only take a moment…','Сиди смирно, {n}. Это всего одна минутка…','Quieta, {n}. Solo será un momento…')),L('The silver needle shines. The red thread swings.','Серебряная игла блестит. Красная нитка качается.','La aguja de plata brilla. El hilo rojo se balancea.'),host(L('There. Now you will smile forever.','Вот так. Теперь ты будешь улыбаться всегда.','Ya está. Ahora sonreirás para siempre.'))]},
+   {img:'cs-b1b',song:'silent',s:'bad',kb:1,lines:[L("…Now there is one more doll on the Hostess's shelf.",'…Теперь на полке у Хозяйки на одну куклу больше.','…Ahora hay una muñeca más en el estante de la Anfitriona.'),{t:L('She smiles. Always. Always. Always.','Она улыбается. Всегда. Всегда. Всегда.','Sonríe. Siempre. Siempre. Siempre.'),s:'whisper'}]}
+  ],()=>fade(TRY,1800,()=>{ S.f.offer=0; save(); render(); },()=>music()));
  });
 }
 function chapterEnd(){ shake(); sfx('sting');
- say([host(L('No?','Нет?','¿No?')),L('The red threads on her smile creak. Her smile grows wider. Too wide.','Красные нитки на её улыбке скрипят. Улыбка становится шире. Слишком широкой.','Los hilos rojos de su sonrisa crujen. Su sonrisa crece. Demasiado.'),
-  host(L('Of course, darling. Think about it. Sleep now… We will see each other again. Very soon.','Конечно, милая. Подумай. А теперь спи… Мы ещё увидимся. Очень скоро.','Claro, cariño. Piénsalo. Ahora duerme… Nos veremos muy pronto.'))],()=>{
-  setSong('silent'); setAmb('rain');
-  fade(L('…','…','…'),2200,()=>{ S.room='bed'; S.night=0; S.f.ch1=1; save(); render(); },()=>{
-   setSong('day');
-   say([L('Morning. My own bed. Grey rain.','Утро. Моя кровать. Серый дождь.','Mañana. Mi cama. Lluvia gris.'),L('Was it a dream?','Это был сон?','¿Fue un sueño?'),{t:L('…Then why do my fingers smell of cherry cake?','…Тогда почему мои пальцы пахнут вишнёвым тортом?','…¿Entonces por qué mis dedos huelen a tarta de cerezas?'),s:'whisper'}],showCard);
-  });
+ say([host(L('No?','Нет?','¿No?'))],()=>{
+  cutscene([
+   {img:'cs-e1a',song:'dread',s:'sting',kb:0,lines:[L('The red threads on her smile creak. Ping! Ping! One by one they snap.','Красные нитки на её улыбке скрипят. Дзынь! Дзынь! Лопаются одна за другой.','Los hilos rojos de su sonrisa crujen. ¡Ping! ¡Ping! Se rompen uno a uno.'),L('Her smile grows wider. And wider. Too wide.','Улыбка становится шире. И шире. Слишком широкой.','Su sonrisa crece. Y crece. Demasiado.'),host(L('Of course, darling. Think about it. Sleep now…','Конечно, милая. Подумай. А теперь спи…','Claro, cariño. Piénsalo. Ahora duerme…')),{t:host(L('We will see each other again. Very soon.','Мы ещё увидимся. Очень скоро.','Nos veremos otra vez. Muy pronto.')).t,w:'host',s:'whisper'}]},
+   {img:'cs-e1b',song:'day',amb:'rain',kb:2,fn:()=>{ S.room='bed'; S.night=0; S.f.ch1=1; save(); render(); },lines:[L('Morning. My own bed. Grey rain.','Утро. Моя кровать. Серый дождь.','Mañana. Mi cama. Lluvia gris.'),L('Was it a dream?','Это был сон?','¿Fue un sueño?'),{t:L('…Then why do my fingers smell of cherry cake?','…Тогда почему мои пальцы пахнут вишнёвым тортом?','…¿Entonces por qué mis dedos huelen a tarta de cerezas?'),s:'whisper'}]}
+  ],showCard);
  });
 }
 function showCard(){ $('cT').textContent=tx(L('End of Chapter 1','Конец Главы 1','Fin del Capítulo 1'));
@@ -560,20 +599,17 @@ function freeThem(){ sfx('snip');
 }
 function badEnd2(){ sfx('bad'); shake(); setSong('silent');
  say([host(L('Good girl. Now hold still…','Хорошая девочка. А теперь не шевелись…','Buena niña. Ahora quieta…'))],()=>{
-  fade(L('The candles go out.<br><br><small>Wrong choice. Try again.</small>','Свечи гаснут.<br><br><small>Неверный выбор. Попробуй ещё раз.</small>','Las velas se apagan.<br><br><small>Elige otra vez.</small>'),2600,()=>render(),()=>{ music(); say([L('…I am back by the cabinet. The scissors are still in my hand. Again!','…Я снова у шкафа. Ножницы всё ещё у меня в руке. Ещё раз!','…Vuelvo a estar junto a la vitrina. Tengo las tijeras. ¡Otra vez!')]); });
+  cutscene([
+   {img:'cs-b2',song:'dread',s:'door',kb:0,lines:[L('The glass door closes. Click.','Стеклянная дверца закрывается. Щёлк.','La puerta de cristal se cierra. Clic.'),L('Now there are THREE little puppets in the cabinet.','Теперь в шкафу ТРИ маленькие куклы.','Ahora hay TRES marionetas en la vitrina.'),{t:L('The candles go out, one by one.','Свечи гаснут одна за другой.','Las velas se apagan, una a una.'),s:'bad'}]}
+  ],()=>fade(TRY,1800,()=>render(),()=>{ music(); say([L('…I am back by the cabinet. The scissors are still in my hand. Again!','…Я снова у шкафа. Ножницы всё ещё у меня в руке. Ещё раз!','…Vuelvo a estar junto a la vitrina. Tengo las tijeras. ¡Otra vez!')]); }));
  });
 }
-function runHome(){ const f=S.f; setSong('silent'); setAmb('tunnel'); sfx('whoosh');
- fade(L('I run! Down the stairs, past the cake, into the tunnel…<br><br>Behind me she screams: "COME BACK!"','Бегу! Вниз по лестнице, мимо торта, в тоннель…<br><br>Сзади она кричит: «ВЕРНИСЬ!»','¡Corro! Escaleras abajo, junto a la tarta, al túnel…<br><br>Detrás grita: «¡VUELVE!»'),3200,()=>{ S.room='kit'; S.night=0; f.home=1; S.inv=[]; S.sel=null; save(); render(); },()=>{
-  setSong('day'); setAmb('rain');
-  say([L('…The kitchen. Morning light. Rain on the window.','…Кухня. Утренний свет. Дождь за окном.','…La cocina. Luz de mañana. Lluvia en la ventana.'),L('The puppets are gone from my hands. And then —','Куколок в руках больше нет. И вдруг —','Las marionetas ya no están en mis manos. Y entonces —'),
-   mom(L('Sweetie? Have you seen my glasses? Oh, here they are.','Солнышко? Ты не видела мои очки? А, вот они.','¿Cariño? ¿Has visto mis gafas? Ah, aquí están.')),
-   me(L('MOM!!!','МАМА!!!','¡¡¡MAMÁ!!!')),L('I hug her so tight.','Я обнимаю её крепко-крепко.','La abrazo muy fuerte.'),
-   dad(L('Hey, what is all the noise? Funny… I feel like I slept in a box all night.','Эй, что за шум? Странно… Как будто я всю ночь проспал в коробке.','¿Qué es ese ruido? Qué raro… Siento que dormí en una caja toda la noche.')),
-   mom(L('Me too. What a strange, strange morning.','И я. Какое странное-странное утро.','Yo también. Qué mañana tan rara.')),
-   {t:L("Then I see it. On Mom's sleeve… one long red thread.",'И тут я вижу. На мамином рукаве… одна длинная красная нитка.','Entonces lo veo. En la manga de mamá… un hilo rojo largo.'),s:'sting'},
-   L('It is not over. She will come back. And the dolls on her shelf… they are children. Lost children.','Это ещё не конец. Она вернётся. А куклы у неё на полке… это дети. Пропавшие дети.','Esto no ha terminado. Volverá. Y las muñecas de su estante… son niños. Niños perdidos.')],()=>showCard2());
- });
+function runHome(){ const f=S.f;
+ cutscene([
+  {img:'cs-e2a',song:'silent',amb:'tunnel',s:'whoosh',kb:0,lines:[L('I run! Down the stairs, past the cake, into the blue tunnel…','Бегу! Вниз по лестнице, мимо торта, в синий тоннель…','¡Corro! Escaleras abajo, junto a la tarta, al túnel azul…'),{t:L('Behind me — long, long arms.','Сзади — длинные-длинные руки.','Detrás de mí, unos brazos larguísimos.'),s:'sting'},host(L('COME BACK!!!','ВЕРНИСЬ!!!','¡¡¡VUELVE!!!')),me(L('Hold on, Mom! Hold on, Dad!','Держитесь, мама и папа!','¡Agarraos, mamá y papá!'))]},
+  {img:'cs-e2b',song:'day',amb:'rain',s:'chime',kb:2,fn:()=>{ S.room='kit'; S.night=0; f.home=1; S.inv=[]; S.sel=null; save(); render(); },lines:[L('…The kitchen. Morning light. Rain on the window.','…Кухня. Утренний свет. Дождь за окном.','…La cocina. Luz de mañana. Lluvia en la ventana.'),L('The puppets are gone from my hands. And then —','Куколок в руках больше нет. И вдруг —','Las marionetas ya no están en mis manos. Y entonces —'),mom(L('Sweetie? Have you seen my glasses? Oh, here they are.','Солнышко? Ты не видела мои очки? А, вот они.','¿Cariño? ¿Has visto mis gafas? Ah, aquí están.')),me(L('MOM!!! DAD!!!','МАМА!!! ПАПА!!!','¡¡¡MAMÁ!!! ¡¡¡PAPÁ!!!')),L('I hug them so tight.','Я обнимаю их крепко-крепко.','Los abrazo muy fuerte.'),dad(L('Hey, kiddo! Funny… I feel like I slept in a box all night.','Эй, малыш! Странно… Как будто я всю ночь проспал в коробке.','¡Hola, peque! Qué raro… Siento que dormí en una caja toda la noche.')),mom(L('Me too. What a strange, strange morning.','И я. Какое странное-странное утро.','Yo también. Qué mañana tan rara.'))]},
+  {img:'cs-e2c',song:'night',s:'sting',kb:0,lines:[L("Then I see it. On Mom's sleeve… one long red thread.",'И тут я вижу. На мамином рукаве… одна длинная красная нитка.','Entonces lo veo. En la manga de mamá… un hilo rojo largo.'),{t:L('It is not over. She will come back.','Это ещё не конец. Она вернётся.','Esto no ha terminado. Volverá.'),s:'whisper'},L('And the dolls on her shelf… they are children. Lost children.','А куклы у неё на полке… это дети. Пропавшие дети.','Y las muñecas de su estante… son niños. Niños perdidos.')]}
+ ],()=>{ setSong('day'); showCard2(); });
 }
 function showCard2(){ $('cT').textContent=tx(L('End of Chapter 2','Конец Главы 2','Fin del Capítulo 2'));
  $('cP').innerHTML=tx(L('"Where are Mom and Dad?"<br><br>Coming next — Chapter 3: <i>The Lost Children</i>','«Где мама и папа?»<br><br>Скоро — Глава 3: <i>Пропавшие дети</i>','«¿Dónde están mamá y papá?»<br><br>Próximamente — Capítulo 3: <i>Los niños perdidos</i>'));
