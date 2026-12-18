@@ -84,6 +84,40 @@ body.nodots .dot{display:none}
 #card h2{font-size:clamp(28px,6vw,50px);color:#f3dca6;font-weight:normal;margin:0 0 10px}
 #card p{max-width:600px;font-size:19px;line-height:1.5;opacity:.9}
 #card button{margin-top:16px;background:#241a28;border:1px solid #9a7aa0;border-radius:12px;padding:10px 22px;font-size:19px}
+/* stitched cloth style (v5) */
+.stitch{position:relative;padding:22px 34px;background:#140b16d9;border-radius:14px;outline:2px dashed #b3343c;outline-offset:-9px;box-shadow:0 0 0 1px #4a2228,0 12px 40px #000c}
+.box{outline:2px dashed #b3343c88;outline-offset:-8px}
+#fade{background:#050306 url(img/ui-load.jpg) center/cover}
+#fade::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,#0009 0%,#000c 80%)}
+#fade>.stitch{max-width:min(92vw,620px);line-height:1.35}
+#card{background:#000 center/cover no-repeat}
+#card::before{content:"";position:absolute;inset:0;background:#000b}
+#card>.stitch{max-width:min(94vw,640px)}
+#load{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;text-align:center;background:#050306 url(img/ui-load.jpg) center/cover;transition:opacity .6s}
+#load.show{display:flex}#load.go{opacity:0}
+#load::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,#0006 0%,#000c 80%)}
+#lT{font-size:clamp(22px,4vw,30px);color:#f3dca6;letter-spacing:1px}
+.lbar{position:relative;width:min(66vw,380px);height:22px;margin:18px auto 4px;border-bottom:1px dashed #6a4a50}
+#lFill{position:absolute;left:0;top:10px;width:0;border-top:3px dashed #d0404a;transition:width .3s}
+#lNeedle{position:absolute;top:9px;left:0;width:38px;height:4px;margin-left:-4px;border-radius:2px 6px 6px 2px;background:linear-gradient(90deg,#9a9aa2,#f4f4f8 70%,#cfd0d6);box-shadow:0 0 6px #fff8;transition:left .3s}
+#lNeedle::after{content:"";position:absolute;left:5px;top:1px;width:6px;height:2px;border-radius:2px;background:#1a1218}
+#lP{font-size:14px;opacity:.7}
+#chap{position:fixed;inset:0;z-index:44;background:#000;opacity:0;pointer-events:none;transition:opacity 1s;cursor:pointer;overflow:hidden}
+#chap.on{opacity:1;pointer-events:auto}
+#chImg{position:absolute;inset:0;background:#000 center/cover no-repeat}
+#chap.on #chImg{animation:chz 12s ease-out forwards}
+@keyframes chz{from{transform:scale(1)}to{transform:scale(1.06)}}
+#chap::after{content:"";position:absolute;inset:0;background:linear-gradient(#000e 0%,#0009 32%,#0000 58%,#000a 100%);pointer-events:none}
+.chtxt{position:absolute;left:0;right:0;top:6%;text-align:center;z-index:1;padding:0 16px}
+#chN{font-size:clamp(15px,2.4vw,21px);letter-spacing:6px;text-transform:uppercase;color:#e8c98a}
+.stline{width:min(50vw,300px);margin:10px auto 12px;border-top:3px dashed #c0383f}
+#chName{font-size:clamp(32px,7vw,66px);color:#f3dca6;text-shadow:0 0 20px #000,0 0 40px #6a3a8a;line-height:1.1}
+#chTap{position:absolute;bottom:5%;left:0;right:0;text-align:center;font-size:15px;opacity:.6;z-index:1;animation:pulse 1.6s infinite}
+#chap.on #chN{animation:rise 1.2s .4s both}
+#chap.on .stline{animation:sewin 1.4s 1s both}
+#chap.on #chName{animation:rise 1.4s 1.6s both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes sewin{from{width:0}}
 .shake{animation:shake .4s}
 @keyframes shake{0%,100%{transform:none}25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-4px)}75%{transform:translate(-3px,-2px)}}
 #vers{font-size:15px;line-height:1.5}
@@ -136,13 +170,16 @@ body.nodots .dot{display:none}
 </div></div>
 
 <div id="cs"><div id="csBox"><div class="csimg" id="csA"></div><div class="csimg" id="csB"></div></div><div id="csT"></div></div>
-<div id="card"><h2 id="cT"></h2><p id="cP"></p><button id="cB"></button></div>
+<div id="card"><div class="stitch"><h2 id="cT"></h2><p id="cP"></p><button id="cB"></button></div></div>
+<div id="chap"><div id="chImg"></div><div class="chtxt"><div id="chN"></div><div class="stline"></div><div id="chName"></div></div><div id="chTap"></div></div>
+<div id="load"><div class="stitch"><div id="lT"></div><div class="lbar"><div id="lFill"></div><div id="lNeedle"></div></div><div id="lP"></div></div></div>
 
 <script>
 {
 // ===================== VERSIONS =====================
 const L=(en,ru,es)=>({en,ru,es:es||en});
 const VERSIONS=[
+ ['5','2026-12-18',L('Loading screen with a needle and red thread, a picture title screen for each chapter, and all the in-between screens now look like stitched cloth.','Экран загрузки с иголкой и красной ниткой, заставка с картинкой для каждой главы, а все промежуточные окна теперь как вышитая ткань.','Pantalla de carga con aguja e hilo rojo, una portada con imagen para cada capítulo y todas las ventanas ahora parecen tela cosida.')],
  ['4.1','2026-12-18',L('Ariana in the cutscenes now has the face of the real Ariana.','Ариана в кат-сценах теперь с лицом настоящей Арианы.','Ariana en las escenas ahora tiene la cara de la Ariana real.')],
  ['4','2026-12-18',L('Cutscenes! The endings and the wrong choices of both chapters now play like a little film: big pictures, slow camera, music. Ariana herself appears for the first time.','Кат-сцены! Концовки и неверные выборы в обеих главах теперь показываются как маленький фильм: большие картинки, медленная камера, музыка. Впервые видно саму Ариану.','¡Escenas de película! Los finales y las elecciones equivocadas ahora se ven como una pequeña película. Por fin aparece Ariana.')],
  ['3','2026-12-18',L('Chapter 2 "Where are Mom and Dad?": Mom and Dad are gone, the clock at midnight, the Hostess\'s secret sewing room, the talking crow, the dolls with sewn smiles. No more name typing: the heroine is always Ariana.','Глава 2 «Где мама и папа?»: мама и папа пропали, часы на полночь, тайная швейная комната Хозяйки, говорящая ворона, куклы с пришитыми улыбками. Имя больше не вводится: героиню всегда зовут Ариана.','Capítulo 2 «¿Dónde están mamá y papá?»: los padres desaparecen, el reloj a medianoche, el cuarto de costura secreto, el cuervo que habla y las muñecas con sonrisas cosidas. Ya no se escribe el nombre: la heroína es siempre Ariana.')],
@@ -318,7 +355,7 @@ function nextLine(){
  d.style.display='block'; if(l.s) sfx(l.s);
 }
 $('dlg').onclick=()=>{ if(DQ && !(DQ.choices && !DQ.lines.length)) nextLine(); };
-function busy(){ return !!DQ || $('fade').classList.contains('on') || $('cs').classList.contains('on'); }
+function busy(){ return !!DQ || $('fade').classList.contains('on') || $('cs').classList.contains('on') || $('chap').classList.contains('on') || $('load').classList.contains('show'); }
 
 // ===================== CUTSCENES =====================
 // frames: [{img, lines:[...], song, amb, s (sound), fn (runs when the frame starts), kb (0-2 camera move)}]
@@ -343,7 +380,7 @@ const TRY=L('Wrong choice.<br><br><small>Try again.</small>','Неверный �
 
 // ===================== UI helpers =====================
 let tipT; function tip(s){ const t=$('tip'); t.textContent=s; t.style.opacity=1; clearTimeout(tipT); tipT=setTimeout(()=>t.style.opacity=0,2200); }
-function fade(text,ms,mid,end){ const f=$('fade'); f.innerHTML=text?tx(text):''; f.classList.add('on'); setTimeout(()=>{ if(mid) mid(); setTimeout(()=>{ f.classList.remove('on'); if(end) setTimeout(end,700); },ms); },1300); }
+function fade(text,ms,mid,end){ const f=$('fade'); f.innerHTML=text?'<div class="stitch">'+tx(text)+'</div>':''; f.classList.add('on'); setTimeout(()=>{ if(mid) mid(); setTimeout(()=>{ f.classList.remove('on'); if(end) setTimeout(end,700); },ms); },1300); }
 function shake(){ const s=$('scene'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); }
 
 function goal(){ const f=S.f; if(S.ch===2) return goal2();
@@ -494,7 +531,7 @@ function chapterEnd(){ shake(); sfx('sting');
   ],showCard);
  });
 }
-function showCard(){ $('cT').textContent=tx(L('End of Chapter 1','Конец Главы 1','Fin del Capítulo 1'));
+function showCard(){ $('card').style.backgroundImage='url(img/ui-ch1.jpg)'; $('cT').textContent=tx(L('End of Chapter 1','Конец Главы 1','Fin del Capítulo 1'));
  $('cP').innerHTML=tx(L('"The Tiny Door"<br><br>Coming next — Chapter 2: <i>Where are Mom and Dad?</i>','«Маленькая дверца»<br><br>Скоро — Глава 2: <i>Где мама и папа?</i>','«La puertecita»<br><br>Próximamente — Capítulo 2: <i>¿Dónde están mamá y papá?</i>'));
  $('cB').textContent=tx(L('Go to Chapter 2 →','Перейти к Главе 2 →','Ir al Capítulo 2 →')); CARDNEXT=()=>startGame(false,2); $('card').classList.add('show'); sfx('chime'); }
 let CARDNEXT=()=>showTitle();
@@ -503,7 +540,7 @@ $('cB').onclick=()=>{ $('card').classList.remove('show'); CARDNEXT(); };
 // ===================== CHAPTER 2: WHERE ARE MOM AND DAD? =====================
 const crow=t=>({w:'crow',t});
 function startCh2(){ setSong('silent');
- fade(L('Chapter 2<br><br><small>Where are Mom and Dad?</small>','Глава 2<br><br><small>Где мама и папа?</small>','Capítulo 2<br><br><small>¿Dónde están mamá y papá?</small>'),2200,()=>render(),()=>{ music();
+ chapIntro(2,()=>{ music();
   say([L('Morning. Grey rain again.','Утро. Опять серый дождь.','Mañana. Lluvia gris otra vez.'),L('The house is so quiet. Too quiet.','В доме так тихо. Слишком тихо.','La casa está muy callada. Demasiado.'),me(L('Mom? Dad?','Мама? Папа?','¿Mamá? ¿Papá?')),{t:L('Nobody answers. Only the rain.','Никто не отвечает. Только дождь.','Nadie responde. Solo la lluvia.'),s:'whisper'}]); }); }
 function goal2(){ const f=S.f;
  if(f.home) return L('Home again','Снова дома','En casa otra vez');
@@ -612,7 +649,7 @@ function runHome(){ const f=S.f;
   {img:'cs-e2c',song:'night',s:'sting',kb:0,lines:[L("Then I see it. On Mom's sleeve… one long red thread.",'И тут я вижу. На мамином рукаве… одна длинная красная нитка.','Entonces lo veo. En la manga de mamá… un hilo rojo largo.'),{t:L('It is not over. She will come back.','Это ещё не конец. Она вернётся.','Esto no ha terminado. Volverá.'),s:'whisper'},L('And the dolls on her shelf… they are children. Lost children.','А куклы у неё на полке… это дети. Пропавшие дети.','Y las muñecas de su estante… son niños. Niños perdidos.')]}
  ],()=>{ setSong('day'); showCard2(); });
 }
-function showCard2(){ $('cT').textContent=tx(L('End of Chapter 2','Конец Главы 2','Fin del Capítulo 2'));
+function showCard2(){ $('card').style.backgroundImage='url(img/ui-ch2.jpg)'; $('cT').textContent=tx(L('End of Chapter 2','Конец Главы 2','Fin del Capítulo 2'));
  $('cP').innerHTML=tx(L('"Where are Mom and Dad?"<br><br>Coming next — Chapter 3: <i>The Lost Children</i>','«Где мама и папа?»<br><br>Скоро — Глава 3: <i>Пропавшие дети</i>','«¿Dónde están mamá y papá?»<br><br>Próximamente — Capítulo 3: <i>Los niños perdidos</i>'));
  $('cB').textContent=tx(L('Back to the start','На главный экран','Al inicio'));
  CARDNEXT=()=>{ localStorage.removeItem('door-save'); showTitle(); };
@@ -640,12 +677,37 @@ function texts(){
 }
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ LANG=b.dataset.l; localStorage.setItem('door-lang',LANG); texts(); });
 function showTitle(){ $('title').style.display='flex'; texts(); if(AU.c){ setSong('day'); setAmb('rain'); } }
+// loading screen + chapter title screens (v5)
+const CHN={1:L('The Tiny Door','Маленькая дверца','La puertecita'),2:L('Where are Mom and Dad?','Где мама и папа?','¿Dónde están mamá y papá?')};
+const IMGS=['ui-ch1','ui-ch2','bed','hall','kit','kit-ns','kit-empty','liv','liv-door','liv-bricks','liv-night','liv-empty','oth','oth-offer','oth-empty','sew','sew-open','cs-b1a','cs-b1b','cs-e1a','cs-e1b','cs-b2','cs-e2a','cs-e2b','cs-e2c'];
+let LOADED=0;
+function preload(done){ if(LOADED) return done();
+ const ld=$('load'); $('lT').textContent=tx(L('Sewing the chapter…','Пришиваем главу…','Cosiendo el capítulo…'));
+ let n=0, fin=false; const tot=IMGS.length, t0=Date.now();
+ const upd=()=>{ const p=Math.round(n/tot*100); $('lFill').style.width=p+'%'; $('lNeedle').style.left=p+'%'; $('lP').textContent=p+'%'; };
+ const end=()=>{ if(fin) return; fin=true; LOADED=1; setTimeout(()=>{ ld.classList.add('go'); setTimeout(()=>{ ld.classList.remove('show','go'); },600); done(); },Math.max(500,1600-(Date.now()-t0))); };
+ ld.classList.remove('go'); ld.classList.add('show'); upd();
+ IMGS.forEach(nm=>{ const im=new Image(); im.onload=im.onerror=()=>{ n++; upd(); if(n>=tot) end(); }; im.src='img/'+nm+'.jpg'; });
+ setTimeout(end,15000);
+}
+function chapIntro(n,done){ const c=$('chap');
+ $('chImg').style.backgroundImage='url(img/ui-ch'+n+'.jpg)'; $('chImg').style.backgroundPosition=n===2?'85% center':'30% center';
+ $('chN').textContent=tx(L('Chapter ','Глава ','Capítulo '))+n; $('chName').textContent=tx(CHN[n]);
+ $('chTap').textContent=tx(L('tap to begin','нажми, чтобы начать','toca para empezar'));
+ setSong('silent'); setTimeout(()=>sfx('chime'),900); c.classList.add('on');
+ let ok=false; const t0=Date.now();
+ const go=force=>{ if(ok||(!force&&Date.now()-t0<1800)) return; ok=true; clearTimeout(tm); c.onclick=null; c.classList.remove('on'); setTimeout(done,700); };
+ c.onclick=()=>go(); const tm=setTimeout(()=>go(true),8000);
+}
 function startGame(cont,ch){
  auInit(); $('card').classList.remove('show');
+ preload(()=>startGame2(cont,ch));
+}
+function startGame2(cont,ch){
  S=cont&&load()||fresh(ch); if(!S.ch) S.ch=1;
- $('title').style.display='none'; fit(); render(); music();
- if(cont) return; if(S.ch===2) return startCh2();
- say([L('We moved to this old house today.','Сегодня мы переехали в этот старый дом.','Hoy nos mudamos a esta casa vieja.'),L('It is big. It is grey. It is raining. Again.','Он большой. Он серый. И опять дождь.','Es grande. Es gris. Llueve. Otra vez.'),L('Mom and Dad are busy. And I am SO bored.','Мама и папа заняты. А мне ТАК скучно.','Mamá y papá están ocupados. Y yo me aburro MUCHO.')]);
+ $('title').style.display='none'; fit(); render();
+ if(cont) return music(); if(S.ch===2) return startCh2();
+ chapIntro(1,()=>{ music(); say([L('We moved to this old house today.','Сегодня мы переехали в этот старый дом.','Hoy nos mudamos a esta casa vieja.'),L('It is big. It is grey. It is raining. Again.','Он большой. Он серый. И опять дождь.','Es grande. Es gris. Llueve. Otra vez.'),L('Mom and Dad are busy. And I am SO bored.','Мама и папа заняты. А мне ТАК скучно.','Mamá y papá están ocupados. Y yo me aburro MUCHO.')]); });
 }
 $('bGo').onclick=()=>startGame(false,1);
 $('bCh2').onclick=()=>startGame(false,2);
