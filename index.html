@@ -180,6 +180,7 @@ body.nodots .dot{display:none}
 // ===================== VERSIONS =====================
 const L=(en,ru,es)=>({en,ru,es:es||en});
 const VERSIONS=[
+ ['6.3','2026-12-18',L('Chapter 2: the scissors disappear from the sewing room desk when you take them.','Глава 2: ножницы пропадают со стола в швейной комнате, когда их берёшь.','Capítulo 2: las tijeras desaparecen de la mesa al cogerlas.')],
  ['6.2','2026-12-18',L('Chapter 3: the spool and the scissors disappear from the sewing room when you take them, and the spool in the backpack is red now.','Глава 3: катушка и ножницы пропадают из швейной комнаты, когда их берёшь, а катушка в рюкзаке теперь красная.','Capítulo 3: el carrete y las tijeras desaparecen del cuarto al cogerlos, y el carrete ahora es rojo.')],
  ['6.1','2026-12-18',L('Softer hint frames and dots.','Рамки и точки-подсказки стали мягче и не такими яркими.','Marcos y puntos de ayuda más suaves.')],
  ['6','2026-12-18',L('Chapter 3 "The Lost Children": a night of whispers, the garden of the Hostess, the well, the swing, the scarecrow, three hidden names and the three lost children. New cutscenes.','Глава 3 «Пропавшие дети»: ночной шёпот, сад Хозяйки, колодец, качели, пугало, три спрятанных имени и трое пропавших детей. Новые кат-сцены.','Capítulo 3 «Los niños perdidos»: susurros de noche, el jardín de la Anfitriona, el pozo, el columpio, el espantapájaros, tres nombres escondidos y tres niños perdidos.')],
@@ -342,7 +343,7 @@ const ROOMS={
  oth:{n:L('The other house','Другой дом','La otra casa'),img:()=>S.ch>=2?(S.f.hgone?'oth-empty':'oth'):S.f.offer?'oth-offer':'oth',back:null,warm:1,z:[
   {id:'host',r:[540,10,320,880],show:()=>!(S.ch>=2&&S.f.hgone)},{id:'sdoor',r:[585,90,200,550],go:'sew',show:()=>S.ch>=2&&S.f.hgone},{id:'togar',r:[50,30,290,590],go:'gar',show:()=>S.ch===3},{id:'food',r:[880,420,480,400]},{id:'tdoor',r:[1350,410,250,240]},
   {id:'owin',r:[50,30,290,590],show:()=>S.ch!==3},{id:'oclock',r:[410,40,150,340]}]},
- sew:{n:L('The sewing room','Швейная комната','El cuarto de costura'),img:()=>S.ch===3?'sew3'+(S.f.reel&&S.f.bscis?'-rs':S.f.reel?'-r':S.f.bscis?'-s':''):S.f.cabo?'sew-open':'sew',back:'oth',warm:1,z:[
+ sew:{n:L('The sewing room','Швейная комната','El cuarto de costura'),img:()=>S.ch===3?'sew3'+(S.f.reel&&S.f.bscis?'-rs':S.f.reel?'-r':S.f.bscis?'-s':''):S.f.cabo?(S.f.bscis?'sew-open':'sew-open-k'):(S.f.bscis?'sew-s':'sew'),back:'oth',warm:1,z:[
   {id:'swin',r:[110,40,260,290]},{id:'scis2',r:[90,530,330,110],show:()=>!S.f.bscis},{id:'mach',r:[250,330,250,200]},
   {id:'cab',r:()=>S.f.cabo||S.ch===3?[600,40,500,720]:[680,60,420,700]},{id:'dolls',r:[1110,40,490,560]},{id:'pins',r:[1190,600,300,230]}]},
  gar:{n:L('The garden of the Hostess','Сад Хозяйки','El jardín de la Anfitriona'),img:()=>'gar',back:'oth',z:[
@@ -834,7 +835,7 @@ document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ LANG=b.dataset.
 function showTitle(){ $('title').style.display='flex'; texts(); if(AU.c){ setSong('day'); setAmb('rain'); } }
 // loading screen + chapter title screens (v5)
 const CHN={1:L('The Tiny Door','Маленькая дверца','La puertecita'),2:L('Where are Mom and Dad?','Где мама и папа?','¿Dónde están mamá y papá?'),3:L('The Lost Children','Пропавшие дети','Los niños perdidos')};
-const IMGS=['ui-ch1','ui-ch2','bed','hall','kit','kit-ns','kit-empty','liv','liv-door','liv-bricks','liv-night','liv-empty','oth','oth-offer','oth-empty','sew','sew-open','cs-b1a','cs-b1b','cs-e1a','cs-e1b','cs-b2','cs-e2a','cs-e2b','cs-e2c','ui-ch3','sew3','gar','liv-bricks','cs-b3','cs-e3a','cs-e3b','cs-e3c','sew3-r','sew3-s','sew3-rs'];
+const IMGS=['ui-ch1','ui-ch2','bed','hall','kit','kit-ns','kit-empty','liv','liv-door','liv-bricks','liv-night','liv-empty','oth','oth-offer','oth-empty','sew','sew-open','cs-b1a','cs-b1b','cs-e1a','cs-e1b','cs-b2','cs-e2a','cs-e2b','cs-e2c','ui-ch3','sew3','gar','liv-bricks','cs-b3','cs-e3a','cs-e3b','cs-e3c','sew3-r','sew3-s','sew3-rs','sew-s','sew-open-k'];
 let LOADED=0;
 function preload(done){ if(LOADED) return done();
  const ld=$('load'); $('lT').textContent=tx(L('Sewing the chapter…','Пришиваем главу…','Cosiendo el capítulo…'));
