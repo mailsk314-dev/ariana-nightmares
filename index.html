@@ -180,6 +180,7 @@ body.nodots .dot{display:none}
 // ===================== VERSIONS =====================
 const L=(en,ru,es)=>({en,ru,es:es||en});
 const VERSIONS=[
+ ['6.2','2026-12-18',L('Chapter 3: the spool and the scissors disappear from the sewing room when you take them, and the spool in the backpack is red now.','Глава 3: катушка и ножницы пропадают из швейной комнаты, когда их берёшь, а катушка в рюкзаке теперь красная.','Capítulo 3: el carrete y las tijeras desaparecen del cuarto al cogerlos, y el carrete ahora es rojo.')],
  ['6.1','2026-12-18',L('Softer hint frames and dots.','Рамки и точки-подсказки стали мягче и не такими яркими.','Marcos y puntos de ayuda más suaves.')],
  ['6','2026-12-18',L('Chapter 3 "The Lost Children": a night of whispers, the garden of the Hostess, the well, the swing, the scarecrow, three hidden names and the three lost children. New cutscenes.','Глава 3 «Пропавшие дети»: ночной шёпот, сад Хозяйки, колодец, качели, пугало, три спрятанных имени и трое пропавших детей. Новые кат-сцены.','Capítulo 3 «Los niños perdidos»: susurros de noche, el jardín de la Anfitriona, el pozo, el columpio, el espantapájaros, tres nombres escondidos y tres niños perdidos.')],
  ['5','2026-12-18',L('Loading screen with a needle and red thread, a picture title screen for each chapter, and all the in-between screens now look like stitched cloth.','Экран загрузки с иголкой и красной ниткой, заставка с картинкой для каждой главы, а все промежуточные окна теперь как вышитая ткань.','Pantalla de carga con aguja e hilo rojo, una portada con imagen para cada capítulo y todas las ventanas ahora parecen tela cosida.')],
@@ -311,7 +312,7 @@ const ITEMS={
  ckey:{ic:'🔑',n:L('Little clock key','Ключик от часов','Llavecita del reloj')},
  skey:{ic:'🗝️',n:L('Tiny silver key','Крошечный серебряный ключик','Llavecita de plata')},
  bscis:{ic:'✂️',n:L('Big silver scissors','Большие серебряные ножницы','Tijeras de plata')},
- reel:{ic:'🧵',n:L('Spool of strong red thread','Катушка крепкой красной нитки','Carrete de hilo rojo')},
+ reel:{ic:'<svg viewBox="0 0 40 40" width="1em" height="1em"><rect x="8" y="4" width="24" height="6" rx="2" fill="#c8a06a"/><rect x="8" y="30" width="24" height="6" rx="2" fill="#c8a06a"/><rect x="11" y="10" width="18" height="20" fill="#c0262f"/><path d="M11 14h18M11 18h18M11 22h18M11 26h18" stroke="#7a1018" stroke-width="1.6"/></svg>',n:L('Spool of strong red thread','Катушка крепкой красной нитки','Carrete de hilo rojo')},
  hook:{ic:'📌',n:L('Big bent pin','Большая гнутая булавка','Alfiler doblado')},
  ntim:{ic:'🏷️',n:L('Name tag: TIM','Бирка с именем: ТИМ','Etiqueta: TIM')},
  nmaya:{ic:'🏷️',n:L('Name tag: MAYA','Бирка с именем: МАЙЯ','Etiqueta: MAYA')},
@@ -320,7 +321,7 @@ const ITEMS={
 function give(k){ if(!S.inv.includes(k)) S.inv.push(k); sfx('pick'); tip('+ '+tx(ITEMS[k].n)); drawBag(); save(); }
 function take(k){ S.inv=S.inv.filter(x=>x!==k); if(S.sel===k) S.sel=null; drawBag(); save(); }
 function drawBag(){ const b=$('bag'); b.innerHTML=''; for(let i=0;i<Math.max(4,S.inv.length);i++){ const k=S.inv[i], d=document.createElement('div'); d.className='slot'+(k&&S.sel===k?' on':'');
-  if(k){ d.textContent=ITEMS[k].ic; d.title=tx(ITEMS[k].n); d.onclick=()=>{ S.sel=S.sel===k?null:k; drawBag(); if(S.sel) tip(tx(L('Use: ','Использовать: ','Usar: '))+tx(ITEMS[k].n)+' → '+tx(L('tap something','нажми на предмет','toca algo'))); }; }
+  if(k){ if(ITEMS[k].ic[0]==='<') d.innerHTML=ITEMS[k].ic; else d.textContent=ITEMS[k].ic; d.title=tx(ITEMS[k].n); d.onclick=()=>{ S.sel=S.sel===k?null:k; drawBag(); if(S.sel) tip(tx(L('Use: ','Использовать: ','Usar: '))+tx(ITEMS[k].n)+' → '+tx(L('tap something','нажми на предмет','toca algo'))); }; }
   b.appendChild(d);} }
 
 // ===================== ROOMS =====================
@@ -341,7 +342,7 @@ const ROOMS={
  oth:{n:L('The other house','Другой дом','La otra casa'),img:()=>S.ch>=2?(S.f.hgone?'oth-empty':'oth'):S.f.offer?'oth-offer':'oth',back:null,warm:1,z:[
   {id:'host',r:[540,10,320,880],show:()=>!(S.ch>=2&&S.f.hgone)},{id:'sdoor',r:[585,90,200,550],go:'sew',show:()=>S.ch>=2&&S.f.hgone},{id:'togar',r:[50,30,290,590],go:'gar',show:()=>S.ch===3},{id:'food',r:[880,420,480,400]},{id:'tdoor',r:[1350,410,250,240]},
   {id:'owin',r:[50,30,290,590],show:()=>S.ch!==3},{id:'oclock',r:[410,40,150,340]}]},
- sew:{n:L('The sewing room','Швейная комната','El cuarto de costura'),img:()=>S.ch===3?'sew3':S.f.cabo?'sew-open':'sew',back:'oth',warm:1,z:[
+ sew:{n:L('The sewing room','Швейная комната','El cuarto de costura'),img:()=>S.ch===3?'sew3'+(S.f.reel&&S.f.bscis?'-rs':S.f.reel?'-r':S.f.bscis?'-s':''):S.f.cabo?'sew-open':'sew',back:'oth',warm:1,z:[
   {id:'swin',r:[110,40,260,290]},{id:'scis2',r:[90,530,330,110],show:()=>!S.f.bscis},{id:'mach',r:[250,330,250,200]},
   {id:'cab',r:()=>S.f.cabo||S.ch===3?[600,40,500,720]:[680,60,420,700]},{id:'dolls',r:[1110,40,490,560]},{id:'pins',r:[1190,600,300,230]}]},
  gar:{n:L('The garden of the Hostess','Сад Хозяйки','El jardín de la Anfitriona'),img:()=>'gar',back:'oth',z:[
@@ -729,7 +730,7 @@ function act3(id){ const f=S.f, Y=(l,cb,ch)=>{ say(l,cb,ch); return true; };
    crow(L('Hurry! She went out to find a new child. She will be back.','Скорее! Она ушла искать нового ребёнка. Она вернётся.','¡Rápido! Salió a buscar a otro niño. Volverá.'))]); }
   return Y([crow(L('Kar! In the deep. Where somebody swung. In something sweet. Hurry!','Кар! В глубине. Там, где качались. В сладком. Скорее!','¡Cra! En lo hondo. Donde se columpiaban. En algo dulce. ¡Rápido!'))]);
  case 'scis2': f.bscis=1; give('bscis'); render(); return Y([L('The big silver scissors. I take them again.','Большие серебряные ножницы. Снова беру их.','Las tijeras de plata. Las cojo otra vez.')]);
- case 'mach': if(!f.reel){ f.reel=1; give('reel'); return Y([{t:L('The sewing machine. Tik-tik-tik… it stops.','Швейная машинка. Тик-тик-тик… и замерла.','La máquina de coser. Tic-tic-tic… y se para.'),s:'sew'},L('I take the big spool of red thread from it. Long and very strong.','Снимаю с неё большую катушку красной нитки. Длинной и очень крепкой.','Cojo el carrete grande de hilo rojo. Largo y muy fuerte.')]); }
+ case 'mach': if(!f.reel){ f.reel=1; give('reel'); render(); return Y([{t:L('The sewing machine. Tik-tik-tik… it stops.','Швейная машинка. Тик-тик-тик… и замерла.','La máquina de coser. Tic-tic-tic… y se para.'),s:'sew'},L('I take the big spool of red thread from it. Long and very strong.','Снимаю с неё большую катушку красной нитки. Длинной и очень крепкой.','Cojo el carrete grande de hilo rojo. Largo y muy fuerte.')]); }
   return Y([L('The machine is quiet now.','Машинка теперь молчит.','La máquina está callada.')]);
  case 'pins': if(!f.hook){ f.hook=1; give('hook'); return Y([L('The pincushion. The pins bite — but at the very edge there is one big bent pin. I pull it out carefully.','Подушечка с иголками. Иголки кусаются — но с самого краю торчит одна большая гнутая булавка. Осторожно вытаскиваю её.','El alfiletero. Los alfileres muerden, pero en el borde hay un alfiler grande y doblado. Lo saco con cuidado.'),L('It looks like a fishing hook.','Похожа на рыболовный крючок.','Parece un anzuelo.')]); }
   return Y([L('Only sharp, biting pins now.','Теперь только острые кусачие иголки.','Solo alfileres que muerden.')]);
@@ -833,7 +834,7 @@ document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ LANG=b.dataset.
 function showTitle(){ $('title').style.display='flex'; texts(); if(AU.c){ setSong('day'); setAmb('rain'); } }
 // loading screen + chapter title screens (v5)
 const CHN={1:L('The Tiny Door','Маленькая дверца','La puertecita'),2:L('Where are Mom and Dad?','Где мама и папа?','¿Dónde están mamá y papá?'),3:L('The Lost Children','Пропавшие дети','Los niños perdidos')};
-const IMGS=['ui-ch1','ui-ch2','bed','hall','kit','kit-ns','kit-empty','liv','liv-door','liv-bricks','liv-night','liv-empty','oth','oth-offer','oth-empty','sew','sew-open','cs-b1a','cs-b1b','cs-e1a','cs-e1b','cs-b2','cs-e2a','cs-e2b','cs-e2c','ui-ch3','sew3','gar','liv-bricks','cs-b3','cs-e3a','cs-e3b','cs-e3c'];
+const IMGS=['ui-ch1','ui-ch2','bed','hall','kit','kit-ns','kit-empty','liv','liv-door','liv-bricks','liv-night','liv-empty','oth','oth-offer','oth-empty','sew','sew-open','cs-b1a','cs-b1b','cs-e1a','cs-e1b','cs-b2','cs-e2a','cs-e2b','cs-e2c','ui-ch3','sew3','gar','liv-bricks','cs-b3','cs-e3a','cs-e3b','cs-e3c','sew3-r','sew3-s','sew3-rs'];
 let LOADED=0;
 function preload(done){ if(LOADED) return done();
  const ld=$('load'); $('lT').textContent=tx(L('Sewing the chapter…','Пришиваем главу…','Cosiendo el capítulo…'));
