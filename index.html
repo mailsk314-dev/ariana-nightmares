@@ -24,10 +24,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 #scene.night #vig{background:radial-gradient(ellipse at center,#0000 30%,#000e 95%)}
 #scene.warm #vig{background:radial-gradient(ellipse at center,#ffb46010 40%,#2a0a00a0 100%)}
 .z{position:absolute;border-radius:14px;cursor:pointer}
-.z:hover{box-shadow:inset 0 0 0 2px #ffe7a855,0 0 18px #ffe7a833}
-.z.sel{box-shadow:inset 0 0 0 2px #9fe4ff88}
-.dot{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#ffe6a8;box-shadow:0 0 10px 3px #ffcf6a88;animation:pulse 2.2s infinite;pointer-events:none}
-.z.exit .dot{background:#9fd8ff;box-shadow:0 0 10px 3px #6ac3ff88}
+.z:hover{box-shadow:inset 0 0 0 1px #ffe7a826,0 0 14px #ffe7a812}
+.z.sel{box-shadow:inset 0 0 0 1px #9fe4ff40}
+.dot{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#ffe6a8bb;box-shadow:0 0 7px 2px #ffcf6a44;animation:pulse 2.2s infinite;pointer-events:none}
+.z.seen .dot{background:#ffe6a866;box-shadow:none}
+.z.exit .dot{background:#9fd8ffbb;box-shadow:0 0 7px 2px #6ac3ff44}
 body.nodots .dot{display:none}
 @keyframes pulse{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:.9;transform:scale(1)}}
 #fx{position:absolute;inset:0;pointer-events:none}
@@ -179,6 +180,7 @@ body.nodots .dot{display:none}
 // ===================== VERSIONS =====================
 const L=(en,ru,es)=>({en,ru,es:es||en});
 const VERSIONS=[
+ ['6.1','2026-12-18',L('Softer hint frames and dots.','Рамки и точки-подсказки стали мягче и не такими яркими.','Marcos y puntos de ayuda más suaves.')],
  ['6','2026-12-18',L('Chapter 3 "The Lost Children": a night of whispers, the garden of the Hostess, the well, the swing, the scarecrow, three hidden names and the three lost children. New cutscenes.','Глава 3 «Пропавшие дети»: ночной шёпот, сад Хозяйки, колодец, качели, пугало, три спрятанных имени и трое пропавших детей. Новые кат-сцены.','Capítulo 3 «Los niños perdidos»: susurros de noche, el jardín de la Anfitriona, el pozo, el columpio, el espantapájaros, tres nombres escondidos y tres niños perdidos.')],
  ['5','2026-12-18',L('Loading screen with a needle and red thread, a picture title screen for each chapter, and all the in-between screens now look like stitched cloth.','Экран загрузки с иголкой и красной ниткой, заставка с картинкой для каждой главы, а все промежуточные окна теперь как вышитая ткань.','Pantalla de carga con aguja e hilo rojo, una portada con imagen para cada capítulo y todas las ventanas ahora parecen tela cosida.')],
  ['4.1','2026-12-18',L('Ariana in the cutscenes now has the face of the real Ariana.','Ариана в кат-сценах теперь с лицом настоящей Арианы.','Ariana en las escenas ahora tiene la cara de la Ariana real.')],
